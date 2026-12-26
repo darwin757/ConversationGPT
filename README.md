@@ -2,7 +2,13 @@
 
 A React interface sends character prompts to a Flask service and displays replies in order. The current prototype sends prompts independently. Shared conversations are planned.
 
-**Current limits:** You can run both services and test the route without an API key. Live replies are unavailable while the legacy provider code is being replaced in [#4](https://github.com/darwin757/ConversationGPT/issues/4). Do not put credentials in the source. Avoid live requests until repeated and empty prompts are handled in [#2](https://github.com/darwin757/ConversationGPT/issues/2).
+**Current limits:** You can run both services and test the route without an API key. Live replies are unavailable while the legacy provider code is being replaced in [#4](https://github.com/darwin757/ConversationGPT/issues/4). Do not put credentials in the source.
+
+## How the form works
+
+Fill in one to five character prompts and select **Start Conversation**. The app skips empty and whitespace-only fields. Each filled slot sends one `POST /chat` request with a single `prompt` string. Two identical prompts count as two separate turns. For example, `A, A, B` produces three requests in that order. An empty submission shows guidance and sends nothing.
+
+The fields and start button stay disabled while the app waits for each reply in turn. A failed request, a missing reply or a 60-second request timeout stops the sequence and leaves completed replies visible. There is no automatic retry. Starting a new run clears the previous replies and starts again from the first filled slot.
 
 ## Local setup
 
