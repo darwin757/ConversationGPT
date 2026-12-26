@@ -1,74 +1,64 @@
 # ConversationGPT
 
-ConversationGPT is an interactive chat application that leverages OpenAI's GPT models to simulate intelligent conversations. This project showcases the integration of a React frontend with a Flask backend to provide a seamless chatting experience with AI-driven responses.
+A React interface sends character prompts to a Flask service and displays replies in order. The current prototype sends prompts independently. Shared conversations are planned.
 
-## Features
+**Current limits:** You can run both services and test the route without an API key. Live replies are unavailable while the legacy provider code is being replaced in [#4](https://github.com/darwin757/ConversationGPT/issues/4). Do not put credentials in the source. Avoid live requests until repeated and empty prompts are handled in [#2](https://github.com/darwin757/ConversationGPT/issues/2).
 
-- **Interactive Chat Interface:** Allows users to enter and send prompts to be processed by OpenAI's GPT models.
-- **Real-time AI Responses:** Utilizes OpenAI's API to generate dynamic conversations based on user input.
-- **Modern, Responsive UI:** Built using React, providing a responsive and engaging user experience.
-- **Cross-Origin Resource Sharing (CORS) Enabled:** Ensures that the frontend can securely communicate with the backend without any restrictions.
-- **Asynchronous Request Handling:** Uses axios in React for asynchronous API calls to the Flask server, enhancing the application's performance.
+## Local setup
 
-## Tech Stack
+Use Python 3.12 and Node.js 24 with npm 11. Run the services in two terminals, each starting in the repository root.
 
-- **Frontend:** React, axios, Bootstrap
-- **Backend:** Flask, Flask-CORS
-- **APIs:** OpenAI API
-- **Development Tools:** Git, Jest, React Testing Library
+### New checkout
 
-## Getting Started
+```sh
+git clone --branch dev https://github.com/darwin757/ConversationGPT.git
+cd ConversationGPT
+```
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+### Updating an older checkout
 
-### Prerequisites
+Older revisions tracked a generated Windows environment under `chatgpt_conversation/venv/`. Updating can remove those tracked files. Before pulling or switching branches, save a private dependency list with `python -m pip freeze` using the old interpreter, deactivate the environment and back up any local changes outside the repository. Recreate the environment as `.venv` below. Virtual environments are machine-specific.
 
-What you need to install the software:
+### Terminal 1 · Flask
 
-- Node.js
-- npm or yarn
-- Python 3
-- Flask
-- An API key from OpenAI
+```sh
+cd chatgpt_conversation
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app app run --host 127.0.0.1 --port 5000
+```
 
-### Installation
+On Windows PowerShell, use `py -3.12 -m venv .venv` and `.\\.venv\\Scripts\\Activate.ps1` for creation and activation. Keep this development service local. It accepts POST requests at `http://127.0.0.1:5000/chat`.
 
-1. **Clone the repository**
+### Terminal 2 · React
 
-   ```bash
-   git clone https://github.com/yourgithubusername/conversationgpt.git
-   cd conversationgpt
-2. Set up the frontend
-   ```bash
-    cd frontend
-    npm install
-    npm start
-  This will run the React application in development mode. Open http://localhost:3000 to view it in the browser.
-3. Set up the backend
-    
-    ```bash
-    cd backend
-    pip install -r requirements.txt
-    export FLASK_APP=app.py
-    export OPENAI_API_KEY='Your-OpenAI-API-Key'
-    flask run
-This starts the Flask server on http://localhost:5000.   
+```sh
+cd chatgpt-frontend
+npm ci
+npm start
+```
 
-## Usage
-To use ConversationGPT, navigate to http://localhost:3000, enter your chat prompts, and receive AI-powered responses instantly.
+Open [localhost:3000](http://localhost:3000). Stop each process with Ctrl+C.
+
+## Offline checks after installation
+
+From `chatgpt_conversation` with the virtual environment active, verify installed packages, inspect the route table and exercise the real Flask route with a stubbed model reply.
+
+```sh
+python -m pip check
+python -m flask --app app routes
+python -m unittest -v
+```
+
+Expect a `POST /chat` route and a passing test for the JSON request and response. No request goes to an AI provider.
+
+From `chatgpt-frontend`, run `npm test -- --watchAll=false --runInBand` to verify the initial form renders without making a network request. Use `npm run build` to compile the browser app. Run `git status --short` from the repository root to check that local dependencies and build output are ignored.
 
 ## Contributing
-We welcome contributions to ConversationGPT! If you have suggestions on how to improve the application or want to contribute code, please follow these steps:
 
-1. Fork the repository.
-2. Create your feature branch (git checkout -b feature/AmazingFeature).
-3. Commit your changes (git commit -m 'Add some AmazingFeature').
-4. Push to the branch (git push origin feature/AmazingFeature).
-5. Open a Pull Request.
+Start with a GitHub issue. Create a feature branch from the latest `dev`, add tests for the change and open a pull request targeting `dev` with the issue number and verification results. The maintainer handles releases from `dev` into `master`.
 
 ## License
-  - This project is licensed under the MIT License - see the LICENSE.md file for details.
 
-## Acknowledgments
-  - OpenAI for providing the API used in this project.
-  - All contributors who participate in this project.
+The project is licensed under the MIT License.

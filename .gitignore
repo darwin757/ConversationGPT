@@ -1,0 +1,17 @@
+# Local Python environments, bytecode and tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local credentials and overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
