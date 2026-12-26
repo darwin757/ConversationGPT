@@ -33,7 +33,7 @@ function App() {
   return (
     <div className="container-fluid">
       <nav className="navbar navbar-expand-lg navbar-light bg-light">
-        <a className="navbar-brand" href="#">ChatGPT Conversations</a>
+        <span className="navbar-brand">ChatGPT Conversations</span>
       </nav>
       <div className="App">
         <CharacterInput onAddPrompt={handleAddPrompt} />

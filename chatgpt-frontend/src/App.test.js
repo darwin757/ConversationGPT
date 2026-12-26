@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react';
+import axios from 'axios';
 import App from './App';
 
-test('renders learn react link', () => {
+jest.mock('axios', () => ({ post: jest.fn() }));
+
+test('opens the character form without sending a prompt', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(screen.getAllByRole('textbox')).toHaveLength(5);
+  expect(screen.getByRole('button', { name: /start conversation/i })).toBeEnabled();
+  expect(screen.getByRole('heading', { name: 'Conversation' })).toBeInTheDocument();
+  expect(axios.post).not.toHaveBeenCalled();
 });
