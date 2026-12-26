@@ -39,7 +39,7 @@ class TrackedFilesTest(unittest.TestCase):
         for name in (
             "chatgpt_conversation/venv/pyvenv.cfg", ".env.local",
             "chatgpt-frontend/build/index.html", "chatgpt-frontend/node_modules/lib/index.js",
-            "client.key", "credentials.json",
+            "client.key", "credentials.json", ".secrets/db_password",
         ):
             with self.subTest(path=name):
                 self.stage(name, "fixture")

@@ -24,7 +24,7 @@ function App() {
     setConversation([]);
     try {
       for (const prompt of prompts) {
-        const { data } = await axios.post('http://127.0.0.1:5000/chat', { prompt }, {
+        const { data } = await axios.post('/chat', { prompt }, {
           timeout: 60000,
         });
         if (typeof data?.response !== 'string' || !data.response.trim()) {

@@ -27,3 +27,6 @@ coverage/
 *.pfx
 .netrc
 credentials.json
+
+# Local Compose secrets
+.secrets/
