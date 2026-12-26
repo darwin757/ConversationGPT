@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt
 python -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-On Windows PowerShell, use `py -3.12 -m venv .venv` and `.\\.venv\\Scripts\\Activate.ps1` for creation and activation. Keep this development service local. It accepts POST requests at `http://127.0.0.1:5000/chat`.
+On Windows PowerShell, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` for creation and activation. Keep this development service local. It accepts POST requests at `http://127.0.0.1:5000/chat`.
 
 ### Terminal 2 · React
 
@@ -41,19 +41,43 @@ npm start
 
 Open [localhost:3000](http://localhost:3000). Stop each process with Ctrl+C.
 
-## Offline checks after installation
+## Pull request checks
 
-From `chatgpt_conversation` with the virtual environment active, verify installed packages, inspect the route table and exercise the real Flask route with a stubbed model reply.
+[Dev checks](.github/workflows/dev-checks.yml) runs three jobs on pull requests into `dev`. GitHub checks the proposed merge with the base branch. Installing packages needs network access. The tests use stubs and need no provider credentials.
+
+### Tracked files
+
+From the repository root, run these checks after staging your changes.
+
+```sh
+python3 scripts/check_tracked.py
+python3 -m unittest discover -s scripts -v
+```
+
+This checks the Git index against project ignore rules (including virtual environments and generated output) and looks for common provider tokens and private key headers in tracked text. It prints only filenames. It does not scan history or recognize every secret. If a real secret was exposed, revoke it immediately. Remove an accidentally tracked local file with `git rm --cached -- <path>` and verify the staged diff.
+
+### Flask tests
+
+From `chatgpt_conversation` with the virtual environment active and dependencies installed, run these checks.
 
 ```sh
 python -m pip check
-python -m flask --app app routes
-python -m unittest -v
+python -m unittest discover -v
 ```
 
-Expect a `POST /chat` route and a passing test for the JSON request and response. No request goes to an AI provider.
+The smoke test exercises `POST /chat` and verifies the JSON response. Inspect the route table separately with `python -m flask --app app routes`.
 
-From `chatgpt-frontend`, run `npm test -- --watchAll=false --runInBand` to verify the initial form renders without making a network request. Use `npm run build` to compile the browser app. Run `git status --short` from the repository root to check that local dependencies and build output are ignored.
+### React tests and build
+
+From `chatgpt-frontend`, use Node 24 and run the same checks as CI.
+
+```sh
+npm ci --no-audit --no-fund
+CI=true npm test -- --watchAll=false --runInBand
+CI=true npm run build
+```
+
+On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The current Create React App dependencies can emit deprecation, Babel and Browserslist warnings. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
 
 ## Contributing
 
