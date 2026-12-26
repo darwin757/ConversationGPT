@@ -7,26 +7,35 @@ import ConversationDisplay from './ConversationDisplay';
 
 function App() {
   const [conversation, setConversation] = useState([]);
-  const [prompts, setPrompts] = useState([]);
+  const [isRunning, setIsRunning] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleAddPrompt = (newPrompts) => {
-    setPrompts(newPrompts);
-    // Start the conversation with the first prompt and pass the full list
-    getChatGPTResponse(newPrompts[0], newPrompts);
-  };
+  const startConversation = async (slots) => {
+    if (isRunning) return;
 
+    const prompts = slots.filter(prompt => prompt.trim() !== '');
+    if (prompts.length === 0) {
+      setError('Enter at least one character prompt to start.');
+      return;
+    }
 
-  const getChatGPTResponse = async (prompt, promptList = prompts) => {
+    setIsRunning(true);
+    setError('');
+    setConversation([]);
     try {
-      const response = await axios.post('http://127.0.0.1:5000/chat', { prompt });
-      setConversation((prev) => [...prev, response.data.response]);
-      // Continue the conversation with the next prompt
-      const nextIndex = promptList.indexOf(prompt) + 1;
-      if (nextIndex < promptList.length) {
-        getChatGPTResponse(promptList[nextIndex], promptList);
+      for (const prompt of prompts) {
+        const { data } = await axios.post('http://127.0.0.1:5000/chat', { prompt }, {
+          timeout: 60000,
+        });
+        if (typeof data?.response !== 'string' || !data.response.trim()) {
+          throw new Error('Missing reply');
+        }
+        setConversation(previous => [...previous, data.response]);
       }
-    } catch (error) {
-      console.error("Error fetching response:", error);
+    } catch {
+      setError('Conversation stopped because a reply was unavailable. Start again to retry from the beginning.');
+    } finally {
+      setIsRunning(false);
     }
   };
 
@@ -36,7 +45,7 @@ function App() {
         <span className="navbar-brand">ChatGPT Conversations</span>
       </nav>
       <div className="App">
-        <CharacterInput onAddPrompt={handleAddPrompt} />
+        <CharacterInput onStart={startConversation} isRunning={isRunning} error={error} />
         <ConversationDisplay conversation={conversation} />
       </div>
       <div className="modal fade" id="infoModal" tabIndex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">

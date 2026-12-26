@@ -1,10 +1,10 @@
 // CharacterInput.js
 
 import React, { useState } from 'react';
-import { Button, Tooltip, OverlayTrigger } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 
 
-function CharacterInput({ onAddPrompt }) {
+function CharacterInput({ onStart, isRunning, error }) {
     const [prompts, setPrompts] = useState(['', '', '', '', '']);
 
     const handleInputChange = (index, event) => {
@@ -12,17 +12,6 @@ function CharacterInput({ onAddPrompt }) {
         newPrompts[index] = event.target.value;
         setPrompts(newPrompts);
     };
-
-    const handleSubmit = () => {
-        onAddPrompt(prompts);
-    };
-
-    const renderTooltip = (props) => (
-        <Tooltip id="button-tooltip" {...props}>
-            Click to start the conversation!
-        </Tooltip>
-    );
-
 
     return (
         <div className="card mt-5">
@@ -32,10 +21,13 @@ function CharacterInput({ onAddPrompt }) {
             <div className="card-body">
                 <div className="container mt-5">
                     <h2>Create ChatGPT Characters</h2>
+                    <p>Fill in one or more prompts. Each filled slot runs once, in order.</p>
                     {prompts.map((prompt, index) => (
                         <div key={index} className="mb-3">
-                            <label className="form-label">Character {index + 1} Prompt:</label>
+                            <label className="form-label" htmlFor={`prompt-${index}`}>Character {index + 1} Prompt:</label>
                             <input
+                                id={`prompt-${index}`}
+                                disabled={isRunning}
                                 type="text"
                                 className="form-control"
                                 value={prompt}
@@ -43,13 +35,10 @@ function CharacterInput({ onAddPrompt }) {
                             />
                         </div>
                     ))}
-                    <OverlayTrigger
-                        placement="right"
-                        delay={{ show: 250, hide: 400 }}
-                        overlay={renderTooltip}
-                    >
-                        <Button variant="primary" onClick={handleSubmit}>Start Conversation</Button>
-                    </OverlayTrigger>
+                    <Button disabled={isRunning} onClick={() => onStart(prompts)}>
+                        {isRunning ? 'Waiting for replies…' : 'Start Conversation'}
+                    </Button>
+                    {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
                 </div>
             </div>
         </div>
