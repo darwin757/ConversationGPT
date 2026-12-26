@@ -15,3 +15,15 @@ htmlcov/
 !.env.example
 *.pem
 *.key
+
+# Local dependency trees and generated output
+node_modules/
+build/
+dist/
+coverage/
+
+# Private key stores and local credential files
+*.p12
+*.pfx
+.netrc
+credentials.json
