@@ -47,6 +47,7 @@ test('sends repeated slots once each and renders replies in order', async () => 
   fireEvent.click(startButton());
 
   await screen.findByText('Third reply');
+  expect(axios.post.mock.calls.map(([url]) => url)).toEqual(['/chat', '/chat', '/chat']);
   expect(sentPrompts()).toEqual(['A', 'A', 'B']);
   expect(screen.getAllByText(/reply$/).map(node => node.textContent)).toEqual([
     'First reply', 'Second reply', 'Third reply',

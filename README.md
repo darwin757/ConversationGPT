@@ -1,8 +1,57 @@
 # ConversationGPT
 
-A React interface sends character prompts to a Flask service and displays replies in order. The current prototype sends prompts independently. Shared conversations are planned.
+Run the five-prompt React form locally with Docker Compose. FastAPI replies with a deterministic **Local demo** echo so you can test the complete request path without an AI account. Prompts are independent. Shared history, saved rooms and real model replies are future work.
 
-**Current limits:** You can run both services and test the route without an API key. Live replies are unavailable while the legacy provider code is being replaced in [#4](https://github.com/darwin757/ConversationGPT/issues/4). Do not put credentials in the source.
+## Start the local demo
+
+Use Docker Engine with a current Compose v2 plugin, Python 3 for the local setup helper, and a free port 3000. The first build downloads images and packages. Start in the repository root on the development branch.
+
+```sh
+git clone --branch dev https://github.com/darwin757/ConversationGPT.git
+cd ConversationGPT
+python3 scripts/init_local_db.py
+docker compose config --quiet
+docker compose up --build --wait --wait-timeout 120
+docker compose ps
+```
+
+Open [127.0.0.1:3000](http://127.0.0.1:3000). All three services should be healthy. To use a different local port, set `WEB_PORT` in your shell before starting and adjust the URLs below. On Windows, use `py -3` in place of `python3`.
+
+| Service | Role | Host access |
+| --- | --- | --- |
+| `web` | Nginx serves the compiled React app and proxies the three API routes on the same origin. | Loopback only |
+| `api` | FastAPI validates a prompt, returns an echo and checks the database. | Compose network only |
+| `db` | PostgreSQL 17 stores its cluster in the named `pgdata` volume. The demo only queries it for readiness. | Compose network only |
+
+The setup helper generates a random password once in `.secrets/db_password`. Keep that file private and retain it with the local volume. Repeating setup preserves the password. Replacing it does not change the password already in PostgreSQL. Only the API and database mount the file. The two build contexts are restricted to `api/` and `chatgpt-frontend/`. Keep credentials outside them.
+
+### Verify the stack
+
+```sh
+curl -fsS http://127.0.0.1:3000/healthz
+curl -fsS http://127.0.0.1:3000/readyz
+curl -fsS --json '{"prompt":"Hello"}' http://127.0.0.1:3000/chat
+```
+
+Expect `{"status":"ok"}`, `{"status":"ready"}` and `{"response":"Local demo: Hello"}`. The chat route rejects blank or invalid prompts with HTTP 422. It never calls an external provider.
+
+To check recovery on a disposable development stack, run the following commands. Liveness stays at HTTP 200 while readiness returns 503. After PostgreSQL restarts, the next successful `SELECT 1` restores readiness to 200 without restarting the API.
+
+```sh
+docker compose stop db
+curl -i http://127.0.0.1:3000/healthz
+curl -i http://127.0.0.1:3000/readyz
+docker compose start db
+curl -fsS --retry 8 --retry-delay 2 http://127.0.0.1:3000/readyz
+```
+
+### Stop the stack
+
+```sh
+docker compose down
+```
+
+This preserves the database volume. To diagnose a failed startup, inspect `docker compose ps -a` and `docker compose logs --tail=50` before shutting down. Avoid publishing logs or secret files.
 
 ## How the form works
 
@@ -10,16 +59,11 @@ Fill in one to five character prompts and select **Start Conversation**. The app
 
 The fields and start button stay disabled while the app waits for each reply in turn. A failed request, a missing reply or a 60-second request timeout stops the sequence and leaves completed replies visible. There is no automatic retry. Starting a new run clears the previous replies and starts again from the first filled slot.
 
-## Local setup
+## Legacy development setup
 
-Use Python 3.12 and Node.js 24 with npm 11. Run the services in two terminals, each starting in the repository root.
+The Compose stack uses FastAPI in `api/`. The earlier Flask service in `chatgpt_conversation/` remains available for compatibility tests. Both use a single JSON `prompt` and return a single JSON `response`. The Flask implementation still references a retired provider. Keep it offline and never add a live key. Provider integration is tracked separately in [#4](https://github.com/darwin757/ConversationGPT/issues/4).
 
-### New checkout
-
-```sh
-git clone --branch dev https://github.com/darwin757/ConversationGPT.git
-cd ConversationGPT
-```
+For the legacy workflow, stop Compose first. Use Python 3.12 and Node.js 24 with npm 11. Run the services in two terminals, each starting in the repository root. The React development server proxies `/chat` to Flask on port 5000.
 
 ### Updating an older checkout
 
@@ -49,7 +93,7 @@ Open [localhost:3000](http://localhost:3000). Stop each process with Ctrl+C.
 
 ## Pull request checks
 
-[Dev checks](.github/workflows/dev-checks.yml) runs three jobs on pull requests into `dev`. GitHub checks the proposed merge with the base branch. Installing packages needs network access. The tests use stubs and need no provider credentials.
+[Dev checks](.github/workflows/dev-checks.yml) runs five jobs on pull requests into `dev`. GitHub checks the proposed merge with the base branch. Installing packages needs network access. The unit tests run offline after installation. The local stack check starts real containers. No job needs provider credentials.
 
 ### Tracked files
 
@@ -61,6 +105,22 @@ python3 -m unittest discover -s scripts -v
 ```
 
 This checks the Git index against project ignore rules (including virtual environments and generated output) and looks for common provider tokens and private key headers in tracked text. It prints only filenames. It does not scan history or recognize every secret. If a real secret was exposed, revoke it immediately. Remove an accidentally tracked local file with `git rm --cached -- <path>` and verify the staged diff.
+
+### FastAPI tests
+
+From `api/`, use a fresh Python 3.12 environment. The tests stub PostgreSQL and exercise HTTP requests in process.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-test.txt
+python -m pip check
+python -m unittest discover -v
+```
+
+### Local stack
+
+Follow the Compose startup, verification and shutdown steps above. CI repeats those steps on a disposable runner and removes its test volume.
 
 ### Flask tests
 

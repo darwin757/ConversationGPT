@@ -61,3 +61,47 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test -- --watchAll=false --runInBand
       - run: npm run build
+
+  api:
+    name: FastAPI tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m pip check
+      - run: python -m unittest discover -v
+
+  compose:
+    name: Local stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/init_local_db.py
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 120
+      - name: Check the web proxy and demo reply
+        run: |
+          curl -fsS http://127.0.0.1:3000/ | grep -q '<div id="root">'
+          curl -fsS --json '{"prompt":"Hello"}' http://127.0.0.1:3000/chat |
+            jq -e '.response == "Local demo: Hello"'
+      - name: Verify the API survives a database interruption
+        run: |
+          docker compose stop db
+          curl -fsS http://127.0.0.1:3000/healthz | jq -e '.status == "ok"'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/readyz)" = 503
+          docker compose start db
+          curl -fsS --retry 8 --retry-delay 2 http://127.0.0.1:3000/readyz | jq -e '.status == "ready"'
+      - if: always()
+        run: docker compose down --volumes
