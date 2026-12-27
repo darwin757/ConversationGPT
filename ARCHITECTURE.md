@@ -1,0 +1,33 @@
+# Local demo architecture
+
+The browser collects up to five independent prompts. The demo preserves input order and returns a local echo. It has no shared conversation state, model account, billing or saved transcript. Use synthetic examples when testing.
+
+## Two local entry points
+
+| Mode | Browser request path | Storage |
+| --- | --- | --- |
+| Docker Compose | React production bundle → Nginx on loopback → FastAPI | PostgreSQL is used only for readiness |
+| React development server | React → same-origin development proxy → Flask on loopback port 5000 | None |
+
+Choose one mode at a time. [Run instructions](README.md) describe both. Keep provider and funding choices separate in any future adapter. A local demo must work without model credentials or outbound provider calls.
+
+## Browser behavior
+
+[CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.
+
+[sendPrompt](chatgpt-frontend/src/sendPrompt.js) owns one HTTP request, a 60-second client deadline and response validation. A timeout ends the client wait. It cannot guarantee server cancellation, so the browser never retries automatically. Missing, non-string or blank replies stop the sequence. [ConversationDisplay](chatgpt-frontend/src/ConversationDisplay.js) retains previous replies until a new valid run or page reload. Failures show generic guidance.
+
+## HTTP contract
+
+| Request | Result |
+| --- | --- |
+| `POST /chat` with JSON `{"prompt":" Hello "}` | HTTP 200 with `{"response":"Local demo:  Hello "}` |
+| Missing, non-string or blank prompt | HTTP 422 with `{"detail":"Provide a nonblank string prompt."}` |
+| `GET /healthz` on Compose | HTTP 200 independent of the database |
+| `GET /readyz` on Compose | HTTP 200 when the probe succeeds, otherwise HTTP 503 with no backend details |
+
+The Flask [route](chatgpt_conversation/app.py) parses JSON and maps validation errors to HTTP. Its [service](chatgpt_conversation/local_chat.py) rejects invalid prompts and preserves the exact text of valid strings. The React proxy keeps requests on the same origin. Do not reintroduce permissive cross-origin access or a provider fallback.
+
+FastAPI currently performs the database probe in [main.py](api/main.py). It opens a bounded connection and verifies `SELECT 1` on each readiness request. A failed probe leaves liveness and chat available. The next probe can recover without restarting the API. Keep connection details, credentials and raw error text out of responses.
+
+For changes to this boundary, move decisions into independently tested services. Pass database operations in through a narrow interface and keep SQL and driver imports in an adapter. [Contribution guidance](CONTRIBUTING.md) explains verification and review.

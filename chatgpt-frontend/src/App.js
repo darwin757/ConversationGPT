@@ -1,73 +1,56 @@
-// App.js
-
 import React, { useState } from 'react';
-import axios from 'axios';
 import CharacterInput from './CharacterInput';
 import ConversationDisplay from './ConversationDisplay';
+import DemoInformation from './DemoInformation';
+import { sendPrompt } from './sendPrompt';
 
 function App() {
-  const [conversation, setConversation] = useState([]);
+  const [replies, setReplies] = useState([]);
   const [isRunning, setIsRunning] = useState(false);
-  const [error, setError] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const startConversation = async (slots) => {
+  async function startConversation(promptSlots) {
     if (isRunning) return;
 
-    const prompts = slots.filter(prompt => prompt.trim() !== '');
+    const prompts = promptSlots.filter((prompt) => prompt.trim() !== '');
     if (prompts.length === 0) {
-      setError('Enter at least one character prompt to start.');
+      setErrorMessage('Enter at least one character prompt to start.');
       return;
     }
 
     setIsRunning(true);
-    setError('');
-    setConversation([]);
+    setErrorMessage('');
+    setReplies([]);
     try {
+      // A repeated prompt represents a separate turn. Stop at the first failed turn.
       for (const prompt of prompts) {
-        const { data } = await axios.post('/chat', { prompt }, {
-          timeout: 60000,
-        });
-        if (typeof data?.response !== 'string' || !data.response.trim()) {
-          throw new Error('Missing reply');
-        }
-        setConversation(previous => [...previous, data.response]);
+        const reply = await sendPrompt(prompt);
+        setReplies((previousReplies) => [...previousReplies, reply]);
       }
     } catch {
-      setError('Conversation stopped because a reply was unavailable. Start again to retry from the beginning.');
+      setErrorMessage(
+        'Conversation stopped because a reply was unavailable. Start again to retry from the beginning.',
+      );
     } finally {
       setIsRunning(false);
     }
-  };
+  }
 
   return (
     <div className="container-fluid">
-      <nav className="navbar navbar-expand-lg navbar-light bg-light">
-        <span className="navbar-brand">ChatGPT Conversations</span>
-      </nav>
-      <div className="App">
-        <CharacterInput onStart={startConversation} isRunning={isRunning} error={error} />
-        <ConversationDisplay conversation={conversation} />
-      </div>
-      <div className="modal fade" id="infoModal" tabIndex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title" id="infoModalLabel">Information</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div className="modal-body">
-              Here you can provide detailed information or FAQs.
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <button type="button" className="btn btn-info mt-3" data-bs-toggle="modal" data-bs-target="#infoModal">More Info</button>
+      <header className="navbar navbar-light bg-light">
+        <h1 className="navbar-brand mb-0">ConversationGPT</h1>
+      </header>
+      <main className="container pb-4">
+        <CharacterInput
+          onStart={startConversation}
+          isRunning={isRunning}
+          errorMessage={errorMessage}
+        />
+        <ConversationDisplay replies={replies} />
+        <DemoInformation />
+      </main>
     </div>
-
-
   );
 }
 

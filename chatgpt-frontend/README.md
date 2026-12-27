@@ -1,70 +1,37 @@
-# Getting Started with Create React App
+# ConversationGPT browser demo
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Enter up to five character prompts. Select **Start Conversation** to send each nonblank field in order. A repeated prompt gets a separate turn. The local demo echoes each prompt independently and keeps the replies in memory until a new run or page reload.
 
-## Available Scripts
+## Run locally
 
-In the project directory, you can run:
+The [repository README](../README.md) explains how to start the full demo with Compose. The web container serves the compiled UI and forwards requests to FastAPI on the same origin. No provider account is required.
 
-### `npm start`
+For React development, stop Compose, start Flask on port 5000 as described in the repository README and run the following in this directory with Node 24 and npm 11.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```sh
+npm ci --no-audit --no-fund
+npm start
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Open [localhost on port 3000](http://localhost:3000). The development server proxies the chat route to Flask on the loopback interface.
 
-### `npm test`
+## Request lifecycle
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+1. [CharacterInput](src/CharacterInput.js) collects the five fields. [App](src/App.js) skips blank fields, locks the form and waits for each reply before starting the next turn.
+2. [sendPrompt](src/sendPrompt.js) sends one POST to `/chat` with a `prompt` string. It expects a nonblank `response` string and sets a 60-second timeout per request.
+3. [ConversationDisplay](src/ConversationDisplay.js) shows completed replies. A timeout, HTTP error or invalid reply stops the sequence. Earlier replies remain visible. Starting again runs all filled fields from the beginning. There is no automatic retry. A browser timeout alone cannot guarantee server cancellation.
 
-### `npm run build`
+## Verify changes
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Run the following from this directory after installation. The tests mock HTTP, including a stalled turn, timeout recovery and malformed replies. The startup test exercises the public HTML template and React entry point together in a simulated browser.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```sh
+CI=true npm test -- --watchAll=false --runInBand --coverage \
+  '--collectCoverageFrom=src/**/*.js' \
+  '--collectCoverageFrom=!src/**/*.test.js' \
+  '--collectCoverageFrom=!src/setupTests.js'
+node_modules/.bin/eslint --max-warnings=0 src --ext .js
+CI=true npm run build
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+For a browser check, use the Compose demo. Enter `A`, `A`, a blank field and `B`. Verify three local replies in that order. Check that the **More Info** dialog opens and closes without changing the prompts.

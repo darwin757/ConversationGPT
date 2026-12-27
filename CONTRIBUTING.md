@@ -1,0 +1,35 @@
+# Contributing to ConversationGPT
+
+## Start from a known revision
+
+Check existing work first. Pick a small reproducible change and describe its expected behavior. Link an existing issue if there is one. Keep private project notes, archives, prompts and credentials outside Git.
+
+```sh
+git fetch origin dev
+git switch -c feature/local-reply-tests origin/dev
+```
+
+Choose a branch name that describes your change. Keep unrelated refactors separate. Send pull requests to `dev`. The maintainer controls promotion to `master`, releases and deployment.
+
+## Develop and verify
+
+1. Start with a failing case or a concrete reproduction. Exercise both normal behavior and the failure path. Check the user-visible result and side effects such as request order, count, timeout and retry behavior.
+2. Follow the [architecture guide](ARCHITECTURE.md). Give variables, parameters, functions and methods descriptive names. Avoid single-letter names and opaque abbreviations. Document public contracts, units, side effects and the reasons for non-obvious choices. Prefer short functions with one responsibility.
+3. Use only synthetic input and local test doubles. Never send test prompts to a real model. Avoid external requests, live credentials and billable operations. Test service decisions independently from HTTP and the database.
+4. Follow the [setup and verification commands](README.md#pull-request-checks). Run the repository checks on the staged changes, the Python suites, the [browser interface tests](chatgpt-frontend/README.md#verify-changes) and a strict production build. Use a disposable Compose project for integration checks. Keep existing development data intact.
+5. For the local demo, enter two identical prompts, leave one field blank and add a different prompt. Verify three ordered replies. A timeout or invalid reply must preserve earlier replies and stop later requests. Use a mock for the failure.
+
+## What to include in a pull request
+
+- Explain the problem, what changed, remaining risks and how to roll back. Include the exact revision tested, commands, outcomes and checks that could not run. Keep evidence free of sensitive data.
+- Update **all three** root guides in every PR. Explain changed usage or verification in [README.md](README.md), development and review steps here, and affected responsibilities or invariants in [ARCHITECTURE.md](ARCHITECTURE.md). Check linked files and examples against the implementation.
+- Inspect the staged file list and `git diff --cached --check`. Wait for checks on the latest revision. Resolve failures, stale bases and review objections. Never approve your own PR or weaken a check to turn it green.
+- Request maintainer review for infrastructure, CI permissions, secrets, authentication, billing, destructive migrations and deployment. Revert faulty changes through a fresh PR, retain existing data and repeat verification.
+
+## Quality targets
+
+[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file checks, Flask, React tests and build, FastAPI and a real Compose smoke test. The latter checks PostgreSQL interruption and recovery. The browser interface suite uses a simulated DOM.
+
+The following standards guide changes as additional CI checks are introduced. Measure frontend and backend independently. Aim for **more than 90%** of changed and total executable lines, **at least 85%** of branch outcomes and no decreases from the established baseline. Include startup code and scripts. Use full-precision counts. Do not inflate results with untested exclusions.
+
+Keep lint, formatting, typing, naming and complexity checks clean. Review dependency safety and module boundaries. Complement unit and interface tests with integration, real-browser and mutation tests. A deliberately broken timeout or lost duplicate prompt should make a test fail.
