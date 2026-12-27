@@ -26,6 +26,12 @@ class ChatReply(BaseModel):
     response: str
 
 
+class ChatError(BaseModel):
+    """Only public guidance may be returned on invalid input."""
+
+    detail: str
+
+
 @app.get("/healthz")
 async def health() -> Health:
     return Health(status="ok")
@@ -60,12 +66,15 @@ async def ready(response: Response) -> Health:
 
 
 @app.exception_handler(RequestValidationError)
-async def invalid_input(request: Request, exc: RequestValidationError) -> JSONResponse:
-    # FastAPI's default validation response includes the submitted input.
-    return JSONResponse(status_code=422, content={"detail": "Provide a nonblank string prompt."})
+async def invalid_input(
+    _request: Request, _error: RequestValidationError
+) -> JSONResponse:
+    """Keep submitted prompts out of FastAPI's default validation response."""
+    error = ChatError(detail="Provide a nonblank string prompt.")
+    return JSONResponse(status_code=422, content=error.model_dump())
 
 
-@app.post("/chat")
+@app.post("/chat", responses={422: {"model": ChatError}})
 async def chat(body: ChatRequest) -> ChatReply:
     """Echo one prompt locally. No AI or database connection is used."""
     return ChatReply(response="Local demo: " + body.prompt)

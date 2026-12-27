@@ -40,7 +40,10 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         connection = AsyncMock()
         connection.__aenter__.return_value = connection
         connection.execute.return_value.fetchone.return_value = (1,)
-        self.connect.side_effect = [psycopg.OperationalError("private details"), connection]
+        self.connect.side_effect = [
+            psycopg.OperationalError("private details"),
+            connection,
+        ]
 
         failed = await self.client.get("/readyz")
         self.assertEqual(failed.status_code, 503)
@@ -66,9 +69,33 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.json(), {"response": "Local demo:  Hello! "})
         self.connect.assert_not_called()
 
-    async def test_chat_rejects_empty_or_invalid_prompts_without_echoing_input(self):
-        for body in ({}, {"prompt": ""}, {"prompt": " \t\n"}, {"prompt": ["private"]}):
+    async def test_chat_errors_match_the_published_schema(self) -> None:
+        specification = (await self.client.get("/openapi.json")).json()
+        responses = specification["paths"]["/chat"]["post"]["responses"]
+        schema = responses["422"]["content"]["application/json"]["schema"]
+        model_name = schema["$ref"].split("/")[-1]
+        model = specification["components"]["schemas"][model_name]
+        self.assertEqual(model["type"], "object")
+        self.assertEqual(model.get("required"), ["detail"])
+        self.assertEqual(model["properties"]["detail"]["type"], "string")
+
+        invalid_bodies = (
+            b"{}",
+            b'{"prompt":""}',
+            b'{"prompt":"   "}',
+            b'{"prompt":" \\t\\n"}',
+            b'{"prompt":null}',
+            b'{"prompt":12}',
+            b'{"prompt":["private"]}',
+            b'{"prompt":"private"',
+        )
+        for body in invalid_bodies:
             with self.subTest(body=body):
-                result = await self.client.post("/chat", json=body)
+                result = await self.client.post(
+                    "/chat", content=body, headers={"Content-Type": "application/json"}
+                )
                 self.assertEqual(result.status_code, 422)
+                self.assertEqual(
+                    result.json(), {"detail": "Provide a nonblank string prompt."}
+                )
                 self.assertNotIn("private", result.text)

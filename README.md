@@ -35,7 +35,13 @@ curl -fsS http://127.0.0.1:3000/readyz
 curl -fsS --json '{"prompt":"Hello"}' http://127.0.0.1:3000/chat
 ```
 
-Expect `{"status":"ok"}`, `{"status":"ready"}` and `{"response":"Local demo: Hello"}`. The chat route rejects blank or invalid prompts with HTTP 422. It never calls an external provider.
+Expect `{"status":"ok"}`, `{"status":"ready"}` and `{"response":"Local demo: Hello"}`. The chat route rejects blank or invalid prompts with HTTP 422. It never calls an external provider. To exercise validation, send a blank string.
+
+```sh
+curl -i --json '{"prompt":"  "}' http://127.0.0.1:3000/chat
+```
+
+Expect HTTP 422 with `{"detail":"Provide a nonblank string prompt."}`. Clients should read `detail` as a string.
 
 To check recovery on a disposable development stack, run the following commands. Liveness stays at HTTP 200 while readiness returns 503. After PostgreSQL restarts, the next successful `SELECT 1` restores readiness to 200 without restarting the API.
 
