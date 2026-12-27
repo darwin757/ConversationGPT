@@ -23,12 +23,13 @@ Choose a branch name that describes your change. Keep unrelated refactors separa
 
 - Explain the problem, what changed, remaining risks and how to roll back. Include the exact revision tested, commands, outcomes and checks that could not run. Keep evidence free of sensitive data.
 - Update **all three** root guides in every PR. Explain changed usage or verification in [README.md](README.md), development and review steps here, and affected responsibilities or invariants in [ARCHITECTURE.md](ARCHITECTURE.md). Check linked files and examples against the implementation.
+- After committing, run the [guide check](README.md#root-guides) and review the [PR checklist](.github/pull_request_template.md). The checker catches missing updates and broken local links. The reviewer still needs to check whether the examples, design trade-offs and API behavior are accurate.
 - Inspect the staged file list and `git diff --cached --check`. Wait for checks on the latest revision. Resolve failures, stale bases and review objections. Never approve your own PR or weaken a check to turn it green.
 - Request maintainer review for infrastructure, CI permissions, secrets, authentication, billing, destructive migrations and deployment. Revert faulty changes through a fresh PR, retain existing data and repeat verification.
 
 ## Quality targets
 
-[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file checks, Flask, React tests and build, FastAPI and a real Compose smoke test. The latter checks PostgreSQL interruption and recovery. The browser interface suite uses a simulated DOM.
+[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React tests and build, FastAPI and a real Compose smoke test. The latter checks PostgreSQL interruption and recovery. The browser interface suite uses a simulated DOM.
 
 The following standards guide changes as additional CI checks are introduced. Measure frontend and backend independently. Aim for **more than 90%** of changed and total executable lines, **at least 85%** of branch outcomes and no decreases from the established baseline. Include startup code and scripts. Use full-precision counts. Do not inflate results with untested exclusions.
 

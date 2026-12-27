@@ -11,6 +11,12 @@ The browser collects up to five independent prompts. The demo preserves input or
 
 Choose one mode at a time. [Run instructions](README.md) describe both. Keep provider and funding choices separate in any future adapter. A local demo must work without model credentials or outbound provider calls.
 
+## Repository checks
+
+The [index scanner](scripts/check_tracked.py) reads staged objects so an unstaged edit cannot conceal a staged credential. A Git failure or incomplete search blocks the change with a generic diagnostic. Findings identify paths without printing matching contents.
+
+The [guide checker](scripts/check_documentation.py) compares the PR head with its merge base. Changes made only on the target branch do not count. The repository job fetches full history with read-only permissions for this comparison. It reads committed files without following local symlinks or contacting linked sites. It recognizes common Markdown links and hash-style headings. Human review covers meaning and other Markdown conventions.
+
 ## Browser behavior
 
 [CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.

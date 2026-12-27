@@ -108,6 +108,19 @@ python3 -m unittest discover -s scripts -v
 
 This checks the Git index against project ignore rules (including virtual environments and generated output) and looks for common provider tokens and private key headers in tracked text. It prints only filenames. It does not scan history or recognize every secret. If a real secret was exposed, revoke it immediately. Remove an accidentally tracked local file with `git rm --cached -- <path>` and verify the staged diff.
 
+A clean scan exits with code 0. Code 1 indicates a finding. Code 2 means the index could not be checked reliably, for example because a staged object is missing. Inspect the checkout and Git installation before proceeding.
+
+### Root guides
+
+After committing, compare your branch with the current development branch.
+
+```sh
+git fetch origin dev
+python3 scripts/check_documentation.py origin/dev HEAD
+```
+
+Each PR must update all three root guides beyond whitespace. The checker also validates common relative links and Markdown heading targets using committed files. A shallow clone needs enough history to identify the merge base. See [contribution guidance](CONTRIBUTING.md) for review steps.
+
 ### FastAPI tests
 
 From `api/`, use a fresh Python 3.12 environment. The tests stub PostgreSQL and exercise HTTP requests in process.
