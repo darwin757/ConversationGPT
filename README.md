@@ -2,6 +2,8 @@
 
 Run the five-prompt React form locally with Docker Compose. FastAPI replies with a deterministic **Local demo** echo so you can test the complete request path without an AI account. Prompts are independent. Shared history, saved rooms and real model replies are future work.
 
+[How requests flow](ARCHITECTURE.md) · [Contributing and review](CONTRIBUTING.md) · [Browser tests](chatgpt-frontend/README.md)
+
 ## Start the local demo
 
 Use Docker Engine with a current Compose v2 plugin, Python 3 for the local setup helper, and a free port 3000. The first build downloads images and packages. Start in the repository root on the development branch.
@@ -57,11 +59,11 @@ This preserves the database volume. To diagnose a failed startup, inspect `docke
 
 Fill in one to five character prompts and select **Start Conversation**. The app skips empty and whitespace-only fields. Each filled slot sends one `POST /chat` request with a single `prompt` string. Two identical prompts count as two separate turns. For example, `A, A, B` produces three requests in that order. An empty submission shows guidance and sends nothing.
 
-The fields and start button stay disabled while the app waits for each reply in turn. A failed request, a missing reply or a 60-second request timeout stops the sequence and leaves completed replies visible. There is no automatic retry. Starting a new run clears the previous replies and starts again from the first filled slot.
+The fields and start button stay disabled while the app waits for each reply in turn. A failed request, a missing, non-string or blank reply, or a 60-second request timeout stops the sequence and leaves completed replies visible. There is no automatic retry. Starting a new run clears the previous replies and starts again from the first filled slot.
 
 ## Legacy development setup
 
-The Compose stack uses FastAPI in `api/`. The earlier Flask service in `chatgpt_conversation/` remains available for compatibility tests. Both use a single JSON `prompt` and return a single JSON `response`. The Flask implementation still references a retired provider. Keep it offline and never add a live key. Provider integration is tracked separately in [#4](https://github.com/darwin757/ConversationGPT/issues/4).
+The Compose stack uses FastAPI in `api/`. The earlier Flask service in `chatgpt_conversation/` remains available for compatibility tests. Both use a single JSON `prompt` and return a single JSON `response`. Both services echo valid prompts locally and return HTTP 422 for a missing, blank or non-string prompt. Neither contacts a provider or requires an API key. Use the same-origin proxy when developing the UI. Flask no longer accepts cross-origin browser requests through a permissive CORS policy. Provider integration is tracked separately in [#4](https://github.com/darwin757/ConversationGPT/issues/4).
 
 For the legacy workflow, stop Compose first. Use Python 3.12 and Node.js 24 with npm 11. Run the services in two terminals, each starting in the repository root. The React development server proxies `/chat` to Flask on port 5000.
 
@@ -131,7 +133,7 @@ python -m pip check
 python -m unittest discover -v
 ```
 
-The smoke test exercises `POST /chat` and verifies the JSON response. Inspect the route table separately with `python -m flask --app app routes`.
+The tests cover the service and `POST /chat` separately. They check exact prompt preservation, malformed input and safe errors. The Flask route tests fail on attempted DNS lookups or outbound connections. Inspect the route table separately with `python -m flask --app app routes`.
 
 ### React tests and build
 
@@ -147,7 +149,7 @@ On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of pre
 
 ## Contributing
 
-Start with a GitHub issue. Create a feature branch from the latest `dev`, add tests for the change and open a pull request targeting `dev` with the issue number and verification results. The maintainer handles releases from `dev` into `master`.
+Follow the [contribution guide](CONTRIBUTING.md) for branch, testing and documentation requirements. See the [architecture guide](ARCHITECTURE.md) for the request contract and failure behavior. The maintainer handles releases from `dev` into `master`.
 
 ## License
 

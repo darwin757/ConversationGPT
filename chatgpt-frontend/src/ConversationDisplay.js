@@ -1,18 +1,16 @@
-// ConversationDisplay.js
-
 import React from 'react';
 
-function ConversationDisplay({ conversation }) {
-    return (
-        <div className="container mt-5">
-            <h2>Conversation</h2>
-            <div className="border p-3">
-                {conversation.map((message, index) => (
-                    <p key={index}>{message}</p>
-                ))}
-            </div>
-        </div>
-    );    
+function ConversationDisplay({ replies }) {
+  return (
+    <section className="mt-4">
+      <h2>Conversation</h2>
+      <div className="border p-3" aria-live="polite">
+        {replies.map((reply, turnIndex) => (
+          <p key={turnIndex}>{reply}</p>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export default ConversationDisplay;
