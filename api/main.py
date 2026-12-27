@@ -1,15 +1,13 @@
-"""ConversationGPT's local API. The demo echoes a prompt without calling a model."""
+"""HTTP contracts for the local ConversationGPT demo."""
 
-import asyncio
-import os
-from pathlib import Path
 from typing import Literal
 
-import psycopg
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
+from application import local_reply, readiness
 
 app = FastAPI(title="ConversationGPT local demo")
 
@@ -28,44 +26,30 @@ class ChatReply(BaseModel):
 
 @app.get("/healthz")
 async def health() -> Health:
+    """Report process liveness independently of database availability."""
     return Health(status="ok")
-
-
-async def database_ready() -> bool:
-    try:
-        secret = Path(os.environ["POSTGRES_PASSWORD_FILE"])
-        password = secret.read_text(encoding="utf-8").rstrip("\r\n")
-        if not password:
-            return False
-
-        # libpq uses PGHOST, PGDATABASE and PGUSER. Bound the entire probe,
-        # including DNS resolution and the query, even if the server stalls.
-        async with asyncio.timeout(3):
-            async with await psycopg.AsyncConnection.connect(
-                password=password, connect_timeout=2, autocommit=True
-            ) as connection:
-                cursor = await connection.execute("SELECT 1")
-                return await cursor.fetchone() == (1,)
-    except (KeyError, OSError, ValueError, psycopg.Error):
-        # TimeoutError is an OSError. Never expose database or secret details.
-        return False
 
 
 @app.get("/readyz", responses={503: {"model": Health}})
 async def ready(response: Response) -> Health:
-    if await database_ready():
+    """Signal whether the application can currently use its database."""
+    if await readiness.is_ready():
         return Health(status="ready")
     response.status_code = 503
     return Health(status="unavailable")
 
 
 @app.exception_handler(RequestValidationError)
-async def invalid_input(request: Request, exc: RequestValidationError) -> JSONResponse:
+async def invalid_input(
+    _request: Request, _error: RequestValidationError
+) -> JSONResponse:
     # FastAPI's default validation response includes the submitted input.
-    return JSONResponse(status_code=422, content={"detail": "Provide a nonblank string prompt."})
+    return JSONResponse(
+        status_code=422, content={"detail": "Provide a nonblank string prompt."}
+    )
 
 
 @app.post("/chat")
 async def chat(body: ChatRequest) -> ChatReply:
-    """Echo one prompt locally. No AI or database connection is used."""
-    return ChatReply(response="Local demo: " + body.prompt)
+    """Return one local reply without using a model or the database."""
+    return ChatReply(response=local_reply(body.prompt))

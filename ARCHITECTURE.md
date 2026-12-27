@@ -34,6 +34,10 @@ The [guide checker](scripts/check_documentation.py) compares the PR head with it
 
 The Flask [route](chatgpt_conversation/app.py) parses JSON and maps validation errors to HTTP. Its [service](chatgpt_conversation/local_chat.py) rejects invalid prompts and preserves the exact text of valid strings. The React proxy keeps requests on the same origin. Do not reintroduce permissive cross-origin access or a provider fallback.
 
-FastAPI currently performs the database probe in [main.py](api/main.py). It opens a bounded connection and verifies `SELECT 1` on each readiness request. A failed probe leaves liveness and chat available. The next probe can recover without restarting the API. Keep connection details, credentials and raw error text out of responses.
+## Service boundary
 
-For changes to this boundary, move decisions into independently tested services. Pass database operations in through a narrow interface and keep SQL and driver imports in an adapter. [Contribution guidance](CONTRIBUTING.md) explains verification and review.
+[FastAPI routes](api/main.py) translate HTTP types. They delegate an accepted prompt to `local_reply` and readiness to `ReadinessService.is_ready`. [Application services](api/application/services.py) do not import the HTTP framework or database driver. The [composition module](api/application/__init__.py) supplies the PostgreSQL probe as an asynchronous callable returning a boolean. A test can supply a stalled or failing probe through that same interface.
+
+The [PostgreSQL adapter](api/application/postgres.py) loads the mounted credential, bounds connection setup to two seconds and expects `SELECT 1` to return one row containing 1. Its context manager releases the connection on exit. The service sets a three-second deadline around the probe. Connection failure, timeout or an unusable credential leaves the API live but unavailable for database work. The next request probes again. No connection error or credential is returned to clients.
+
+Compose asks the loopback API for readiness with a four-second HTTP timeout. Only HTTP 200 counts as healthy. Local setup creates the password once in a private directory outside both build contexts. The API image copies only the application package files on its allowlist. See [contribution guidance](CONTRIBUTING.md) for failure tests and review.

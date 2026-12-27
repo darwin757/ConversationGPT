@@ -25,7 +25,17 @@ services:
       db:
         condition: service_started
     healthcheck:
-      test: ["CMD", "python", "-c", "import http.client as h; c=h.HTTPConnection('127.0.0.1',8000,timeout=4); c.request('GET','/readyz'); exit(c.getresponse().status != 200)"]
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          from contextlib import closing
+          from http.client import HTTPConnection
+
+          with closing(HTTPConnection("127.0.0.1", 8000, timeout=4)) as connection:
+              connection.request("GET", "/readyz")
+              raise SystemExit(0 if connection.getresponse().status == 200 else 1)
       interval: 5s
       timeout: 6s
       retries: 6
