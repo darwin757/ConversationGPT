@@ -19,6 +19,12 @@ The [guide checker](scripts/check_documentation.py) compares the PR head with it
 
 The React job runs the ESLint and Prettier versions pinned in the [frontend manifest](chatgpt-frontend/package.json) and lockfile. Both checks inspect JavaScript, JSX, TypeScript and TSX under `src`, `public` and `scripts`, including files the bundler never imports. Prettier also checks CSS. Keeping them independent of the production build catches problems in tests and maintenance scripts. ESLint 8 matches the Create React App configuration. The explicit Babel plugin supplies a dependency the legacy preset loads at runtime during tooling checks.
 
+## Frontend coverage
+
+Jest measures the executable browser modules under `src`, including the entry point and files the tests never import. The [coverage check](chatgpt-frontend/scripts/check-coverage.cjs) independently lists the expected files. Tests, mocks, declarations and the test setup are excluded. A JavaScript module under `public` bypasses Jest, so the check flags it as missing. Keep executable browser logic in `src`.
+
+The check uses integer hit counts from Jest. The line threshold is exclusive and the branch threshold inclusive. Rounding the displayed percentages could give the wrong answer at either boundary. The Node checks run separately from the browser tests. Their code is outside the shipped bundle. The CI report includes source excerpts, so use only synthetic fixtures and keep credentials out of the tree.
+
 ## Browser behavior
 
 [CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.

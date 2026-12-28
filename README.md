@@ -156,9 +156,13 @@ From `chatgpt-frontend`, use Node 24 and run the same checks as CI.
 npm ci --no-audit --no-fund
 npm run lint
 npm run format:check
-CI=true npm test -- --watchAll=false --runInBand
+CI=true npm run test:coverage
 CI=true npm run build
 ```
+
+Open `chatgpt-frontend/coverage/html/index.html` from the repository root to see missed lines and branches. The React job also uploads a `frontend-coverage-<head SHA>` artifact for 14 days. Download it from the workflow run, extract it and open `html/index.html`. The archive includes summary and detailed JSON for automated checks.
+
+The React job requires more than 90% of executable lines and at least 85% of branch outcomes. The numbers cover the local interface suite, including startup. See the [frontend guide](chatgpt-frontend/README.md#verify-changes) for scope and failure diagnostics.
 
 On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The lint and formatting commands check source files without changing them. Any ESLint warning or Prettier difference fails the React job. The older Create React App dependency tree still emits installation notices. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
 
