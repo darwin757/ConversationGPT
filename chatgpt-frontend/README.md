@@ -30,7 +30,8 @@ CI=true npm test -- --watchAll=false --runInBand --coverage \
   '--collectCoverageFrom=src/**/*.js' \
   '--collectCoverageFrom=!src/**/*.test.js' \
   '--collectCoverageFrom=!src/setupTests.js'
-node_modules/.bin/eslint --max-warnings=0 src --ext .js
+npm run lint
+npm run format:check
 CI=true npm run build
 ```
 

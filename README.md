@@ -154,11 +154,13 @@ From `chatgpt-frontend`, use Node 24 and run the same checks as CI.
 
 ```sh
 npm ci --no-audit --no-fund
+npm run lint
+npm run format:check
 CI=true npm test -- --watchAll=false --runInBand
 CI=true npm run build
 ```
 
-On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The current Create React App dependencies can emit deprecation, Babel and Browserslist warnings. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
+On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The lint and formatting commands check source files without changing them. Any ESLint warning or Prettier difference fails the React job. The older Create React App dependency tree still emits installation notices. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
 
 ## Contributing
 
