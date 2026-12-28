@@ -26,13 +26,14 @@ Open [localhost on port 3000](http://localhost:3000). The development server pro
 Run the following from this directory after installation. The tests mock HTTP, including a stalled turn, timeout recovery and malformed replies. The startup test exercises the public HTML template and React entry point together in a simulated browser.
 
 ```sh
-CI=true npm test -- --watchAll=false --runInBand --coverage \
-  '--collectCoverageFrom=src/**/*.js' \
-  '--collectCoverageFrom=!src/**/*.test.js' \
-  '--collectCoverageFrom=!src/setupTests.js'
 npm run lint
 npm run format:check
+CI=true npm run test:coverage
 CI=true npm run build
 ```
+
+The coverage command runs the guard tests, then Jest and the React interface tests. Inspect `coverage/html/index.html` for per-file line, statement, function and branch counts. The same run writes `coverage/coverage-summary.json` and `coverage/coverage-final.json`. CI uploads these reports even on a threshold failure when files are available.
+
+If coverage fails, inspect uncovered branches and add a test that would catch a real regression. If a browser module is missing, check that it lives under `src` and that Jest supports the extension. Keep only static assets under `public`. An interactive `npm test` session alone does not enforce the coverage gates.
 
 For a browser check, use the Compose demo. Enter `A`, `A`, a blank field and `B`. Verify three local replies in that order. Check that the **More Info** dialog opens and closes without changing the prompts.

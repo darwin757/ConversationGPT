@@ -67,7 +67,20 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run format:check
-      - run: npm test -- --watchAll=false --runInBand
+      - name: React tests and browser source coverage
+        id: coverage
+        run: npm run test:coverage
+      - name: Retain frontend coverage reports
+        if: ${{ !cancelled() && steps.coverage.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: frontend-coverage-${{ github.event.pull_request.head.sha }}
+          path: |
+            chatgpt-frontend/coverage/coverage-summary.json
+            chatgpt-frontend/coverage/coverage-final.json
+            chatgpt-frontend/coverage/html/
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run build
 
   api:
