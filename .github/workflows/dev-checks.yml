@@ -65,6 +65,8 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test -- --watchAll=false --runInBand
       - run: npm run build
 

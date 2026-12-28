@@ -17,6 +17,8 @@ The [index scanner](scripts/check_tracked.py) reads staged objects so an unstage
 
 The [guide checker](scripts/check_documentation.py) compares the PR head with its merge base. Changes made only on the target branch do not count. The repository job fetches full history with read-only permissions for this comparison. It reads committed files without following local symlinks or contacting linked sites. It recognizes common Markdown links and hash-style headings. Human review covers meaning and other Markdown conventions.
 
+The React job runs the ESLint and Prettier versions pinned in the [frontend manifest](chatgpt-frontend/package.json) and lockfile. Both checks inspect JavaScript, JSX, TypeScript and TSX under `src`, `public` and `scripts`, including files the bundler never imports. Prettier also checks CSS. Keeping them independent of the production build catches problems in tests and maintenance scripts. ESLint 8 matches the Create React App configuration. The explicit Babel plugin supplies a dependency the legacy preset loads at runtime during tooling checks.
+
 ## Browser behavior
 
 [CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.

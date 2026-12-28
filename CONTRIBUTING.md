@@ -19,6 +19,10 @@ Choose a branch name that describes your change. Keep unrelated refactors separa
 4. Follow the [setup and verification commands](README.md#pull-request-checks). Run the repository checks on the staged changes, the Python suites, the [browser interface tests](chatgpt-frontend/README.md#verify-changes) and a strict production build. Use a disposable Compose project for integration checks. Keep existing development data intact.
 5. For the local demo, enter two identical prompts, leave one field blank and add a different prompt. Verify three ordered replies. A timeout or invalid reply must preserve earlier replies and stop later requests. Use a mock for the failure.
 
+## Check browser code
+
+After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:check` before committing. The first fails on warnings and unused disable directives. The second checks formatting, including CSS. Both leave sources untouched. To format one file intentionally, use `npm exec -- prettier --write src/App.js` and inspect the diff. Keep suppressions out of fixes for ordinary warnings.
+
 ## What to include in a pull request
 
 - Explain the problem, what changed, remaining risks and how to roll back. Include the exact revision tested, commands, outcomes and checks that could not run. Keep evidence free of sensitive data.
@@ -29,7 +33,7 @@ Choose a branch name that describes your change. Keep unrelated refactors separa
 
 ## Quality targets
 
-[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React tests and build, FastAPI and a real Compose smoke test. The latter checks PostgreSQL interruption and recovery. The browser interface suite uses a simulated DOM.
+[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React lint, formatting, tests and build, FastAPI and a real Compose smoke test. The latter checks PostgreSQL interruption and recovery. The browser interface suite uses a simulated DOM.
 
 The following standards guide changes as additional CI checks are introduced. Measure frontend and backend independently. Aim for **more than 90%** of changed and total executable lines, **at least 85%** of branch outcomes and no decreases from the established baseline. Include startup code and scripts. Use full-precision counts. Do not inflate results with untested exclusions.
 
