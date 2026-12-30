@@ -17,11 +17,25 @@ The [index scanner](scripts/check_tracked.py) reads staged objects so an unstage
 
 The [guide checker](scripts/check_documentation.py) compares the PR head with its merge base. Changes made only on the target branch do not count. The repository job fetches full history with read-only permissions for this comparison. It reads committed files without following local symlinks or contacting linked sites. It recognizes common Markdown links and hash-style headings. Human review covers meaning and other Markdown conventions.
 
+The React job runs the ESLint and Prettier versions pinned in the [frontend manifest](chatgpt-frontend/package.json) and lockfile. Both checks inspect JavaScript, JSX, TypeScript and TSX under `src`, `public` and `scripts`, including files the bundler never imports. Prettier also checks CSS. Keeping them independent of the production build catches problems in tests and maintenance scripts. ESLint 8 matches the Create React App configuration. The explicit Babel plugin supplies a dependency the legacy preset loads at runtime during tooling checks.
+
+## Frontend coverage
+
+Jest measures the executable browser modules under `src`, including the entry point and files the tests never import. The [coverage check](chatgpt-frontend/scripts/check-coverage.cjs) independently lists the expected files. Tests, mocks, declarations and the test setup are excluded. A JavaScript module under `public` bypasses Jest, so the check flags it as missing. Keep executable browser logic in `src`.
+
+The check uses integer hit counts from Jest. The line threshold is exclusive and the branch threshold inclusive. Rounding the displayed percentages could give the wrong answer at either boundary. The Node checks run separately from the browser tests. Their code is outside the shipped bundle. The CI report includes source excerpts, so use only synthetic fixtures and keep credentials out of the tree.
+
+## Browser integration
+
+The [Playwright configuration](chatgpt-frontend/scripts/playwright.config.cjs) targets the Compose web port and limits each test to 20 seconds. The browser loads the production bundle through Nginx. The [test helper](chatgpt-frontend/scripts/browser/demo.cjs) blocks service workers and allows only local reads and same-origin chat submissions. The sequence test holds the first submission while the user double-clicks, then passes it through to FastAPI. This makes the pending state observable without a fixed sleep. Browser checks run separately from Jest coverage.
+
+The [failure tests](chatgpt-frontend/scripts/browser/failures.spec.cjs) supply a malformed response, a blank response or HTTP 503 at the browser boundary. The [timeout test](chatgpt-frontend/scripts/browser/timeout.spec.cjs) drives a synthetic XHR timeout event from the deadline set by Axios. Playwright controls JavaScript timers, while native network timeouts use a separate clock. This verifies the configured deadline and client recovery without a minute of real waiting.
+
 ## Browser behavior
 
 [CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.
 
-[sendPrompt](chatgpt-frontend/src/sendPrompt.js) owns one HTTP request, a 60-second client deadline and response validation. A timeout ends the client wait. It cannot guarantee server cancellation, so the browser never retries automatically. Missing, non-string or blank replies stop the sequence. [ConversationDisplay](chatgpt-frontend/src/ConversationDisplay.js) retains previous replies until a new valid run or page reload. Failures show generic guidance.
+[sendPrompt](chatgpt-frontend/src/sendPrompt.js) owns one HTTP request, a 60-second client deadline and response validation. A timeout ends the client wait. It cannot guarantee server cancellation, so the browser never retries automatically. Missing, non-string or blank replies stop the sequence. [ConversationDisplay](chatgpt-frontend/src/ConversationDisplay.js) retains previous replies until a new valid run or page reload. Failures show generic guidance. The reply region announces changes politely and wraps long tokens. When disabling Start left focus on the document body, [CharacterInput](chatgpt-frontend/src/CharacterInput.js) restores it to the re-enabled button on error. If the user moved focus elsewhere, the error leaves it there.
 
 ## HTTP contract
 
@@ -32,12 +46,14 @@ The [guide checker](scripts/check_documentation.py) compares the PR head with it
 | `GET /healthz` on Compose | HTTP 200 independent of the database |
 | `GET /readyz` on Compose | HTTP 200 when the probe succeeds, otherwise HTTP 503 with no backend details |
 
+FastAPI publishes `ChatError` as the 422 response for `POST /chat`. Its required `detail` field is a string. The exception handler serializes the same model and omits the rejected input. Check `/openapi.json` through the in-process API client. The web proxy exposes only the three application routes.
+
 The Flask [route](chatgpt_conversation/app.py) parses JSON and maps validation errors to HTTP. Its [service](chatgpt_conversation/local_chat.py) rejects invalid prompts and preserves the exact text of valid strings. The React proxy keeps requests on the same origin. Do not reintroduce permissive cross-origin access or a provider fallback.
 
 ## Service boundary
 
 [FastAPI routes](api/main.py) translate HTTP types. They delegate an accepted prompt to `local_reply` and readiness to `ReadinessService.is_ready`. [Application services](api/application/services.py) do not import the HTTP framework or database driver. The [composition module](api/application/__init__.py) supplies the PostgreSQL probe as an asynchronous callable returning a boolean. A test can supply a stalled or failing probe through that same interface.
 
-The [PostgreSQL adapter](api/application/postgres.py) loads the mounted credential, bounds connection setup to two seconds and expects `SELECT 1` to return one row containing 1. Its context manager releases the connection on exit. The service sets a three-second deadline around the probe. Connection failure, timeout or an unusable credential leaves the API live but unavailable for database work. The next request probes again. No connection error or credential is returned to clients.
+The [PostgreSQL adapter](api/application/postgres.py) reads the mounted credential on a worker thread to keep the event loop responsive, bounds connection setup to two seconds and expects `SELECT 1` to return one row containing 1. Its context manager releases the connection on exit. The service limits the wait for the probe to three seconds. A timeout ends the wait, though a file read already in progress may finish later. Connection failure, timeout or an unusable credential leaves the API live but unavailable for database work. The next request probes again. No connection error or credential is returned to clients.
 
 Compose asks the loopback API for readiness with a four-second HTTP timeout. Only HTTP 200 counts as healthy. Local setup creates the password once in a private directory outside both build contexts. The API image copies only the application package files on its allowlist. See [contribution guidance](CONTRIBUTING.md) for failure tests and review.

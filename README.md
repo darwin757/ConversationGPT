@@ -37,7 +37,13 @@ curl -fsS http://127.0.0.1:3000/readyz
 curl -fsS --json '{"prompt":"Hello"}' http://127.0.0.1:3000/chat
 ```
 
-Expect `{"status":"ok"}`, `{"status":"ready"}` and `{"response":"Local demo: Hello"}`. The chat route rejects blank or invalid prompts with HTTP 422. It never calls an external provider.
+Expect `{"status":"ok"}`, `{"status":"ready"}` and `{"response":"Local demo: Hello"}`. The chat route rejects blank or invalid prompts with HTTP 422. It never calls an external provider. To exercise validation, send a blank string.
+
+```sh
+curl -i --json '{"prompt":"  "}' http://127.0.0.1:3000/chat
+```
+
+Expect HTTP 422 with `{"detail":"Provide a nonblank string prompt."}`. Clients should read `detail` as a string.
 
 To check recovery on a disposable development stack, run the following commands. Liveness stays at HTTP 200 while readiness returns 503. After PostgreSQL restarts, the next successful `SELECT 1` restores readiness to 200 without restarting the API.
 
@@ -156,11 +162,32 @@ From `chatgpt-frontend`, use Node 24 and run the same checks as CI.
 
 ```sh
 npm ci --no-audit --no-fund
-CI=true npm test -- --watchAll=false --runInBand
+npm run lint
+npm run format:check
+CI=true npm run test:coverage
 CI=true npm run build
 ```
 
-On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The current Create React App dependencies can emit deprecation, Babel and Browserslist warnings. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
+Open `chatgpt-frontend/coverage/html/index.html` from the repository root to see missed lines and branches. The React job also uploads a `frontend-coverage-<head SHA>` artifact for 14 days. Download it from the workflow run, extract it and open `html/index.html`. The archive includes summary and detailed JSON for automated checks.
+
+The React job requires more than 90% of executable lines and at least 85% of branch outcomes. The numbers cover the local interface suite, including startup. See the [frontend guide](chatgpt-frontend/README.md#verify-changes) for scope and failure diagnostics.
+
+On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The lint and formatting commands check source files without changing them. Any ESLint warning or Prettier difference fails the React job. The older Create React App dependency tree still emits installation notices. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
+
+### Browser tests on the running stack
+
+Start the [local demo](#start-the-local-demo) on its own port. From the repository root, use Node 24 to install the test runner and headless Chromium and Firefox.
+
+```sh
+cd chatgpt-frontend
+npm ci --no-audit --no-fund
+npm exec -- playwright install --only-shell chromium firefox
+npm run test:browser
+```
+
+On Linux the installation may also need system libraries. Use Playwright's `install --with-deps --only-shell chromium firefox` on a disposable runner. The tests use loopback port 3000 by default. If you changed `WEB_PORT` for Compose, set the same value in the test shell. A successful run confirms that a double click sends exactly three requests for two identical prompts and one different prompt, skipping blank fields.
+
+Both browsers also test the form at 320 pixels wide. After a failed turn, earlier replies remain visible and long replies wrap. If the Start button lost focus while disabled, pressing Enter can restart the run as soon as the error appears. Moving to another control preserves your focus there. Restarting repeats all filled slots from the beginning.
 
 ## Contributing
 

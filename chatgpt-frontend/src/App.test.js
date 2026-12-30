@@ -101,6 +101,23 @@ test('an empty or whitespace-only form gives guidance and sends nothing', () => 
   expect(startButton()).toBeEnabled();
 });
 
+test('a late error does not steal focus from another control', async () => {
+  let rejectTurn;
+  axios.post.mockReturnValueOnce(
+    new Promise((resolve, reject) => {
+      rejectTurn = reject;
+    }),
+  );
+  render(<App />);
+  enterPrompts('A');
+  fireEvent.click(startButton());
+  const information = screen.getByRole('button', { name: 'More Info' });
+  information.focus();
+  rejectTurn(new Error('Synthetic failure'));
+  await screen.findByRole('alert');
+  expect(information).toHaveFocus();
+});
+
 test('waits for each reply, skips blank slots and ignores a second start', async () => {
   let finishFirst;
   axios.post
@@ -152,6 +169,7 @@ test.each([
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(/stopped/i);
+    expect(startButton()).toHaveFocus();
     expect(alert).not.toHaveTextContent(failure.message);
     expect(screen.getByText('Partial reply')).toBeInTheDocument();
     expect(sentPrompts()).toEqual(['A', 'B']);

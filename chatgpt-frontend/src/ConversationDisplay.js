@@ -4,7 +4,7 @@ function ConversationDisplay({ replies }) {
   return (
     <section className="mt-4">
       <h2>Conversation</h2>
-      <div className="border p-3" aria-live="polite">
+      <div className="border p-3 text-break" aria-live="polite">
         {replies.map((reply, turnIndex) => (
           <p key={turnIndex}>{reply}</p>
         ))}

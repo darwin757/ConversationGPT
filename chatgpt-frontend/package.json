@@ -17,9 +17,13 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "test:browser": "playwright test --config scripts/playwright.config.cjs",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "lint": "eslint --max-warnings=0 --report-unused-disable-directives \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx}\"",
+    "format:check": "prettier --check \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx,css}\"",
+    "test:coverage": "node scripts/check-coverage.test.cjs && react-scripts test --watchAll=false --runInBand --coverage && node scripts/check-coverage.cjs"
   },
   "eslintConfig": {
     "extends": [
@@ -37,6 +41,36 @@
       "last 1 chrome version",
       "last 1 firefox version",
       "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@babel/plugin-proposal-private-property-in-object": "7.21.11",
+    "@playwright/test": "1.66.1",
+    "eslint": "8.57.1",
+    "prettier": "3.10.3"
+  },
+  "prettier": {
+    "singleQuote": true
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.{js,jsx,mjs,cjs,ts,tsx}",
+      "!src/setupTests.*",
+      "!src/**/__tests__/**",
+      "!src/**/__mocks__/**",
+      "!src/**/*.{spec,test}.*",
+      "!src/**/*.d.ts"
+    ],
+    "coverageReporters": [
+      "text",
+      "json-summary",
+      "json",
+      [
+        "html",
+        {
+          "subdir": "html"
+        }
+      ]
     ]
   }
 }

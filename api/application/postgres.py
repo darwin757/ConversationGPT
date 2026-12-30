@@ -1,5 +1,6 @@
 """PostgreSQL readiness adapter for the local Compose stack."""
 
+import asyncio
 import os
 from pathlib import Path
 
@@ -10,7 +11,8 @@ async def probe_database() -> bool:
     """Verify a real query without propagating database or secret details."""
     try:
         password_file = Path(os.environ["POSTGRES_PASSWORD_FILE"])
-        contents = password_file.read_text(encoding="utf-8")
+        # Keep the readiness deadline responsive even if the mount is slow.
+        contents = await asyncio.to_thread(password_file.read_text, encoding="utf-8")
         password = contents.rstrip("\r\n")
         if not password.strip() or "\x00" in password:
             return False

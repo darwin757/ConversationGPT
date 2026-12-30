@@ -1,6 +1,7 @@
 """Verify PostgreSQL readiness through the driver's async interface."""
 
 import os
+import threading
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -29,6 +30,19 @@ class DatabaseProbeTests(unittest.IsolatedAsyncioTestCase):
         del os.environ["POSTGRES_PASSWORD_FILE"]
         self.assertFalse(await probe_database())
         self.connect.assert_not_called()
+
+    async def test_password_io_runs_outside_the_request_event_loop(self) -> None:
+        request_thread = threading.get_ident()
+
+        def read_fixture(*, encoding: str) -> str:
+            self.assertNotEqual(threading.get_ident(), request_thread)
+            self.assertEqual(encoding, "utf-8")
+            return "test-only"
+
+        self.password_file.touch()
+        self.connection.execute.return_value.fetchone.return_value = (1,)
+        with patch.object(Path, "read_text", side_effect=read_fixture):
+            self.assertTrue(await probe_database())
 
     async def test_query_checks_the_result_and_preserves_password_spaces(self) -> None:
         fixture = " test-only "
