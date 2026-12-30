@@ -166,6 +166,19 @@ The React job requires more than 90% of executable lines and at least 85% of bra
 
 On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The lint and formatting commands check source files without changing them. Any ESLint warning or Prettier difference fails the React job. The older Create React App dependency tree still emits installation notices. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
 
+### Browser tests on the running stack
+
+Start the [local demo](#start-the-local-demo) on its own port. From the repository root, use Node 24 to install the test runner and headless Chromium.
+
+```sh
+cd chatgpt-frontend
+npm ci --no-audit --no-fund
+npm exec -- playwright install --only-shell chromium
+npm run test:browser
+```
+
+On Linux the installation may also need system libraries. Use Playwright's `install --with-deps --only-shell chromium` on a disposable runner. The tests use loopback port 3000 by default. If you changed `WEB_PORT` for Compose, set the same value in the test shell. A successful run confirms that a double click sends exactly three requests for two identical prompts and one different prompt, skipping blank fields.
+
 ## Contributing
 
 Follow the [contribution guide](CONTRIBUTING.md) for branch, testing and documentation requirements. See the [architecture guide](ARCHITECTURE.md) for the request contract and failure behavior. The maintainer handles releases from `dev` into `master`.

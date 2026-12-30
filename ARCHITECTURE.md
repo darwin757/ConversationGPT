@@ -25,6 +25,10 @@ Jest measures the executable browser modules under `src`, including the entry po
 
 The check uses integer hit counts from Jest. The line threshold is exclusive and the branch threshold inclusive. Rounding the displayed percentages could give the wrong answer at either boundary. The Node checks run separately from the browser tests. Their code is outside the shipped bundle. The CI report includes source excerpts, so use only synthetic fixtures and keep credentials out of the tree.
 
+## Browser integration
+
+The [Playwright configuration](chatgpt-frontend/scripts/playwright.config.cjs) targets the Compose web port and limits each test to 20 seconds. The browser loads the production bundle through Nginx. The [test helper](chatgpt-frontend/scripts/browser/demo.cjs) blocks service workers and allows only local reads and same-origin chat submissions. The sequence test holds the first submission while the user double-clicks, then passes it through to FastAPI. This makes the pending state observable without a fixed sleep. Browser checks run separately from Jest coverage.
+
 ## Browser behavior
 
 [CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.
