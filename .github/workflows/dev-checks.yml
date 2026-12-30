@@ -20,7 +20,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 scripts/check_tracked.py
+      - name: Check changes to the three root guides
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
+          HEAD_REVISION: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/check_documentation.py "$BASE_REVISION" "$HEAD_REVISION"
       - run: python3 -m unittest discover -s scripts -v
 
   backend:
@@ -59,7 +65,22 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
-      - run: npm test -- --watchAll=false --runInBand
+      - run: npm run lint
+      - run: npm run format:check
+      - name: React tests and browser source coverage
+        id: coverage
+        run: npm run test:coverage
+      - name: Retain frontend coverage reports
+        if: ${{ !cancelled() && steps.coverage.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: frontend-coverage-${{ github.event.pull_request.head.sha }}
+          path: |
+            chatgpt-frontend/coverage/coverage-summary.json
+            chatgpt-frontend/coverage/coverage-final.json
+            chatgpt-frontend/coverage/html/
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run build
 
   api:
@@ -96,6 +117,16 @@ jobs:
           curl -fsS http://127.0.0.1:3000/ | grep -q '<div id="root">'
           curl -fsS --json '{"prompt":"Hello"}' http://127.0.0.1:3000/chat |
             jq -e '.response == "Local demo: Hello"'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Exercise the production form through the local proxy
+        working-directory: chatgpt-frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm exec -- playwright install --with-deps --only-shell chromium firefox
+          npm run test:browser
       - name: Verify the API survives a database interruption
         run: |
           docker compose stop db

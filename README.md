@@ -114,6 +114,19 @@ python3 -m unittest discover -s scripts -v
 
 This checks the Git index against project ignore rules (including virtual environments and generated output) and looks for common provider tokens and private key headers in tracked text. It prints only filenames. It does not scan history or recognize every secret. If a real secret was exposed, revoke it immediately. Remove an accidentally tracked local file with `git rm --cached -- <path>` and verify the staged diff.
 
+A clean scan exits with code 0. Code 1 indicates a finding. Code 2 means the index could not be checked reliably, for example because a staged object is missing. Inspect the checkout and Git installation before proceeding.
+
+### Root guides
+
+After committing, compare your branch with the current development branch.
+
+```sh
+git fetch origin dev
+python3 scripts/check_documentation.py origin/dev HEAD
+```
+
+Each PR must update all three root guides beyond whitespace. The checker also validates common relative links and Markdown heading targets using committed files. A shallow clone needs enough history to identify the merge base. See [contribution guidance](CONTRIBUTING.md) for review steps.
+
 ### FastAPI tests
 
 From `api/`, use a fresh Python 3.12 environment. The tests stub PostgreSQL and exercise HTTP requests in process.
@@ -147,11 +160,32 @@ From `chatgpt-frontend`, use Node 24 and run the same checks as CI.
 
 ```sh
 npm ci --no-audit --no-fund
-CI=true npm test -- --watchAll=false --runInBand
+npm run lint
+npm run format:check
+CI=true npm run test:coverage
 CI=true npm run build
 ```
 
-On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The current Create React App dependencies can emit deprecation, Babel and Browserslist warnings. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
+Open `chatgpt-frontend/coverage/html/index.html` from the repository root to see missed lines and branches. The React job also uploads a `frontend-coverage-<head SHA>` artifact for 14 days. Download it from the workflow run, extract it and open `html/index.html`. The archive includes summary and detailed JSON for automated checks.
+
+The React job requires more than 90% of executable lines and at least 85% of branch outcomes. The numbers cover the local interface suite, including startup. See the [frontend guide](chatgpt-frontend/README.md#verify-changes) for scope and failure diagnostics.
+
+On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of prefixing them with `CI=true`. The lint and formatting commands check source files without changing them. Any ESLint warning or Prettier difference fails the React job. The older Create React App dependency tree still emits installation notices. The build keeps strict CI mode enabled. After verification, `git status --short` should show only your intended changes.
+
+### Browser tests on the running stack
+
+Start the [local demo](#start-the-local-demo) on its own port. From the repository root, use Node 24 to install the test runner and headless Chromium and Firefox.
+
+```sh
+cd chatgpt-frontend
+npm ci --no-audit --no-fund
+npm exec -- playwright install --only-shell chromium firefox
+npm run test:browser
+```
+
+On Linux the installation may also need system libraries. Use Playwright's `install --with-deps --only-shell chromium firefox` on a disposable runner. The tests use loopback port 3000 by default. If you changed `WEB_PORT` for Compose, set the same value in the test shell. A successful run confirms that a double click sends exactly three requests for two identical prompts and one different prompt, skipping blank fields.
+
+Both browsers also test the form at 320 pixels wide. After a failed turn, earlier replies remain visible and long replies wrap. If the Start button lost focus while disabled, pressing Enter can restart the run as soon as the error appears. Moving to another control preserves your focus there. Restarting repeats all filled slots from the beginning.
 
 ## Contributing
 

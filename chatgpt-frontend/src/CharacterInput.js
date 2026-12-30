@@ -1,8 +1,17 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 
 function CharacterInput({ onStart, isRunning, errorMessage }) {
   const [prompts, setPrompts] = useState(['', '', '', '', '']);
+
+  const startButton = useRef(null);
+
+  useLayoutEffect(() => {
+    // The disabled button loses focus during a run. Keep focus if the user moved on.
+    if (errorMessage && document.activeElement === document.body) {
+      startButton.current.focus();
+    }
+  }, [errorMessage]);
 
   function updatePrompt(slotIndex, promptText) {
     const updatedPrompts = [...prompts];
@@ -32,7 +41,11 @@ function CharacterInput({ onStart, isRunning, errorMessage }) {
             />
           </div>
         ))}
-        <Button disabled={isRunning} onClick={() => onStart(prompts)}>
+        <Button
+          ref={startButton}
+          disabled={isRunning}
+          onClick={() => onStart(prompts)}
+        >
           {isRunning ? 'Waiting for replies…' : 'Start Conversation'}
         </Button>
         {errorMessage && (

@@ -19,16 +19,33 @@ Choose a branch name that describes your change. Keep unrelated refactors separa
 4. Follow the [setup and verification commands](README.md#pull-request-checks). Run the repository checks on the staged changes, the Python suites, the [browser interface tests](chatgpt-frontend/README.md#verify-changes) and a strict production build. Use a disposable Compose project for integration checks. Keep existing development data intact.
 5. For the local demo, enter two identical prompts, leave one field blank and add a different prompt. Verify three ordered replies. A timeout or invalid reply must preserve earlier replies and stop later requests. Use a mock for the failure.
 
+## Check browser code
+
+After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:check` before committing. The first fails on warnings and unused disable directives. The second checks formatting, including CSS. Both leave sources untouched. To format one file intentionally, use `npm exec -- prettier --write src/App.js` and inspect the diff. Keep suppressions out of fixes for ordinary warnings.
+
+## Check the production form
+
+Run the [browser suite](README.md#browser-tests-on-the-running-stack) with a fresh Compose build. Keep synthetic prompts and role-based selectors in [the Playwright tests](chatgpt-frontend/scripts/browser). For the successful sequence, let the real API respond. Review the exact requests, status codes and visible replies together. To confirm the test catches a regression, temporarily collapse repeated prompts in a disposable build and check that the sequence assertion fails.
+
+To debug one failure case, run `npm run test:browser -- --project=firefox -g unavailable` from the frontend folder. Use only synthetic examples. Check the visible alert, preserved reply, tab order and exact sequence after pressing Enter. Keep browser output local. Traces are off by default and may include request bodies if enabled.
+
+## Review frontend coverage
+
+Run `CI=true npm run test:coverage` in `chatgpt-frontend`. Open the HTML report and inspect the missed branches even when the job passes. For new behavior, test the visible result and side effects of both success and failure. If a module is absent, check its location and Jest collection settings. Keep executable code in the measurement.
+
+To verify changes to the checker, run `node scripts/check-coverage.test.cjs`. In a disposable checkout add an unimported source file containing an if/else, then confirm the report shows it with zero hits. Keep such fixtures out of shipped code.
+
 ## What to include in a pull request
 
 - Explain the problem, what changed, remaining risks and how to roll back. Include the exact revision tested, commands, outcomes and checks that could not run. Keep evidence free of sensitive data.
 - Update **all three** root guides in every PR. Explain changed usage or verification in [README.md](README.md), development and review steps here, and affected responsibilities or invariants in [ARCHITECTURE.md](ARCHITECTURE.md). Check linked files and examples against the implementation.
+- After committing, run the [guide check](README.md#root-guides) and review the [PR checklist](.github/pull_request_template.md). The checker catches missing updates and broken local links. The reviewer still needs to check whether the examples, design trade-offs and API behavior are accurate.
 - Inspect the staged file list and `git diff --cached --check`. Wait for checks on the latest revision. Resolve failures, stale bases and review objections. Never approve your own PR or weaken a check to turn it green.
 - Request maintainer review for infrastructure, CI permissions, secrets, authentication, billing, destructive migrations and deployment. Revert faulty changes through a fresh PR, retain existing data and repeat verification.
 
 ## Quality targets
 
-[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file checks, Flask, React tests and build, FastAPI and a real Compose smoke test. The latter checks PostgreSQL interruption and recovery. The browser interface suite uses a simulated DOM.
+[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React lint, formatting, tests, coverage and build, FastAPI and a real Compose smoke test. The stack job exercises the form in Chromium and Firefox before checking PostgreSQL interruption and recovery. Jest runs the faster interface tests in a simulated DOM.
 
 The following standards guide changes as additional CI checks are introduced. Measure frontend and backend independently. Aim for **more than 90%** of changed and total executable lines, **at least 85%** of branch outcomes and no decreases from the established baseline. Include startup code and scripts. Use full-precision counts. Do not inflate results with untested exclusions.
 
