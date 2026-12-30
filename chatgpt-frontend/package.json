@@ -17,6 +17,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "test:browser": "playwright test --config scripts/playwright.config.cjs",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
@@ -44,6 +45,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "7.21.11",
+    "@playwright/test": "1.66.1",
     "eslint": "8.57.1",
     "prettier": "3.10.3"
   },
