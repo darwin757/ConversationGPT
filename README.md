@@ -168,16 +168,18 @@ On PowerShell, set `$env:CI = 'true'` before the two npm commands instead of pre
 
 ### Browser tests on the running stack
 
-Start the [local demo](#start-the-local-demo) on its own port. From the repository root, use Node 24 to install the test runner and headless Chromium.
+Start the [local demo](#start-the-local-demo) on its own port. From the repository root, use Node 24 to install the test runner and headless Chromium and Firefox.
 
 ```sh
 cd chatgpt-frontend
 npm ci --no-audit --no-fund
-npm exec -- playwright install --only-shell chromium
+npm exec -- playwright install --only-shell chromium firefox
 npm run test:browser
 ```
 
-On Linux the installation may also need system libraries. Use Playwright's `install --with-deps --only-shell chromium` on a disposable runner. The tests use loopback port 3000 by default. If you changed `WEB_PORT` for Compose, set the same value in the test shell. A successful run confirms that a double click sends exactly three requests for two identical prompts and one different prompt, skipping blank fields.
+On Linux the installation may also need system libraries. Use Playwright's `install --with-deps --only-shell chromium firefox` on a disposable runner. The tests use loopback port 3000 by default. If you changed `WEB_PORT` for Compose, set the same value in the test shell. A successful run confirms that a double click sends exactly three requests for two identical prompts and one different prompt, skipping blank fields.
+
+Both browsers also test the form at 320 pixels wide. After a failed turn, earlier replies remain visible and long replies wrap. If the Start button lost focus while disabled, pressing Enter can restart the run as soon as the error appears. Moving to another control preserves your focus there. Restarting repeats all filled slots from the beginning.
 
 ## Contributing
 

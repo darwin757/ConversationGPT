@@ -125,7 +125,7 @@ jobs:
         working-directory: chatgpt-frontend
         run: |
           npm ci --no-audit --no-fund
-          npm exec -- playwright install --with-deps --only-shell chromium
+          npm exec -- playwright install --with-deps --only-shell chromium firefox
           npm run test:browser
       - name: Verify the API survives a database interruption
         run: |

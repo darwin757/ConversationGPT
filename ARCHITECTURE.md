@@ -29,11 +29,13 @@ The check uses integer hit counts from Jest. The line threshold is exclusive and
 
 The [Playwright configuration](chatgpt-frontend/scripts/playwright.config.cjs) targets the Compose web port and limits each test to 20 seconds. The browser loads the production bundle through Nginx. The [test helper](chatgpt-frontend/scripts/browser/demo.cjs) blocks service workers and allows only local reads and same-origin chat submissions. The sequence test holds the first submission while the user double-clicks, then passes it through to FastAPI. This makes the pending state observable without a fixed sleep. Browser checks run separately from Jest coverage.
 
+The [failure tests](chatgpt-frontend/scripts/browser/failures.spec.cjs) supply a malformed response, a blank response or HTTP 503 at the browser boundary. The [timeout test](chatgpt-frontend/scripts/browser/timeout.spec.cjs) drives a synthetic XHR timeout event from the deadline set by Axios. Playwright controls JavaScript timers, while native network timeouts use a separate clock. This verifies the configured deadline and client recovery without a minute of real waiting.
+
 ## Browser behavior
 
 [CharacterInput](chatgpt-frontend/src/CharacterInput.js) collects five fields. [App](chatgpt-frontend/src/App.js) skips blanks and sends each remaining slot once, in order. Equal strings represent different turns. While awaiting replies the form disables edits and starting another run.
 
-[sendPrompt](chatgpt-frontend/src/sendPrompt.js) owns one HTTP request, a 60-second client deadline and response validation. A timeout ends the client wait. It cannot guarantee server cancellation, so the browser never retries automatically. Missing, non-string or blank replies stop the sequence. [ConversationDisplay](chatgpt-frontend/src/ConversationDisplay.js) retains previous replies until a new valid run or page reload. Failures show generic guidance.
+[sendPrompt](chatgpt-frontend/src/sendPrompt.js) owns one HTTP request, a 60-second client deadline and response validation. A timeout ends the client wait. It cannot guarantee server cancellation, so the browser never retries automatically. Missing, non-string or blank replies stop the sequence. [ConversationDisplay](chatgpt-frontend/src/ConversationDisplay.js) retains previous replies until a new valid run or page reload. Failures show generic guidance. The reply region announces changes politely and wraps long tokens. When disabling Start left focus on the document body, [CharacterInput](chatgpt-frontend/src/CharacterInput.js) restores it to the re-enabled button on error. If the user moved focus elsewhere, the error leaves it there.
 
 ## HTTP contract
 
