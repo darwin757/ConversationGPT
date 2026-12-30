@@ -27,6 +27,8 @@ After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:che
 
 Run the [browser suite](README.md#browser-tests-on-the-running-stack) with a fresh Compose build. Keep synthetic prompts and role-based selectors in [the Playwright tests](chatgpt-frontend/scripts/browser). For the successful sequence, let the real API respond. Review the exact requests, status codes and visible replies together. To confirm the test catches a regression, temporarily collapse repeated prompts in a disposable build and check that the sequence assertion fails.
 
+To debug one failure case, run `npm run test:browser -- --project=firefox -g unavailable` from the frontend folder. Use only synthetic examples. Check the visible alert, preserved reply, tab order and exact sequence after pressing Enter. Keep browser output local. Traces are off by default and may include request bodies if enabled.
+
 ## Review frontend coverage
 
 Run `CI=true npm run test:coverage` in `chatgpt-frontend`. Open the HTML report and inspect the missed branches even when the job passes. For new behavior, test the visible result and side effects of both success and failure. If a module is absent, check its location and Jest collection settings. Keep executable code in the measurement.
@@ -43,7 +45,7 @@ To verify changes to the checker, run `node scripts/check-coverage.test.cjs`. In
 
 ## Quality targets
 
-[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React lint, formatting, tests, coverage and build, FastAPI and a real Compose smoke test. The stack job exercises the form in Chromium before checking PostgreSQL interruption and recovery. Jest runs the faster interface tests in a simulated DOM.
+[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React lint, formatting, tests, coverage and build, FastAPI and a real Compose smoke test. The stack job exercises the form in Chromium and Firefox before checking PostgreSQL interruption and recovery. Jest runs the faster interface tests in a simulated DOM.
 
 The following standards guide changes as additional CI checks are introduced. Measure frontend and backend independently. Aim for **more than 90%** of changed and total executable lines, **at least 85%** of branch outcomes and no decreases from the established baseline. Include startup code and scripts. Use full-precision counts. Do not inflate results with untested exclusions.
 

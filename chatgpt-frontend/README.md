@@ -36,4 +36,4 @@ The coverage command runs the guard tests, then Jest and the React interface tes
 
 If coverage fails, inspect uncovered branches and add a test that would catch a real regression. If a browser module is missing, check that it lives under `src` and that Jest supports the extension. Keep only static assets under `public`. An interactive `npm test` session alone does not enforce the coverage gates.
 
-For a browser check, use the Compose demo. Enter `A`, `A`, a blank field and `B`. Verify three local replies in that order. Check that the **More Info** dialog opens and closes without changing the prompts.
+Run the [Chromium and Firefox suite](../README.md#browser-tests-on-the-running-stack) against Compose. For an additional manual check, use the same demo. Enter `A`, `A`, a blank field and `B`. Verify three local replies in that order. Check that the **More Info** dialog opens and closes without changing the prompts.
