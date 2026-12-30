@@ -46,6 +46,8 @@ The [failure tests](chatgpt-frontend/scripts/browser/failures.spec.cjs) supply a
 | `GET /healthz` on Compose | HTTP 200 independent of the database |
 | `GET /readyz` on Compose | HTTP 200 when the probe succeeds, otherwise HTTP 503 with no backend details |
 
+FastAPI publishes `ChatError` as the 422 response for `POST /chat`. Its required `detail` field is a string. The exception handler serializes the same model and omits the rejected input. Check `/openapi.json` through the in-process API client. The web proxy exposes only the three application routes.
+
 The Flask [route](chatgpt_conversation/app.py) parses JSON and maps validation errors to HTTP. Its [service](chatgpt_conversation/local_chat.py) rejects invalid prompts and preserves the exact text of valid strings. The React proxy keeps requests on the same origin. Do not reintroduce permissive cross-origin access or a provider fallback.
 
 FastAPI currently performs the database probe in [main.py](api/main.py). It opens a bounded connection and verifies `SELECT 1` on each readiness request. A failed probe leaves liveness and chat available. The next probe can recover without restarting the API. Keep connection details, credentials and raw error text out of responses.
