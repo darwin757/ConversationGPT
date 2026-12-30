@@ -18,7 +18,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         )
         self.addAsyncCleanup(self.client.aclose)
-        self.connect = self.enterContext(patch("main.psycopg.AsyncConnection.connect"))
+        self.connect = self.enterContext(patch("psycopg.AsyncConnection.connect"))
         password_file = Path(self.enterContext(TemporaryDirectory())) / "password"
         self.credential_fixture = "test-only"
         password_file.write_text(self.credential_fixture + "\n", encoding="utf-8")

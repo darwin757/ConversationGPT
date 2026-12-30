@@ -27,6 +27,8 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). All three services should be healt
 
 The setup helper generates a random password once in `.secrets/db_password`. Keep that file private and retain it with the local volume. Repeating setup preserves the password. Replacing it does not change the password already in PostgreSQL. Only the API and database mount the file. The two build contexts are restricted to `api/` and `chatgpt-frontend/`. Keep credentials outside them.
 
+If setup rejects an existing file, stop and restore the original password for that volume. Setup rejects empty, whitespace-only, invalid UTF-8 or NUL-containing values and symbolic links. It never rewrites an existing file or changes its permissions. On POSIX the parent directory must be private (mode 0700). Verify that both containers can read the mounted file. An owner-only file bound under a different container user ID may prevent startup. Do not expose the parent directory or paste a credential into logs.
+
 ### Verify the stack
 
 ```sh
@@ -129,7 +131,7 @@ Each PR must update all three root guides beyond whitespace. The checker also va
 
 ### FastAPI tests
 
-From `api/`, use a fresh Python 3.12 environment. The tests stub PostgreSQL and exercise HTTP requests in process.
+From `api/`, use a fresh Python 3.12 environment. The tests exercise HTTP requests in process, inject fake probes into the readiness service and check the PostgreSQL adapter against a simulated driver. The service cancels a stalled probe after three seconds. The local echo has no database dependency.
 
 ```sh
 python3.12 -m venv .venv

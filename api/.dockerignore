@@ -1,3 +1,6 @@
 **
 !requirements.txt
 !main.py
+!application/__init__.py
+!application/postgres.py
+!application/services.py
