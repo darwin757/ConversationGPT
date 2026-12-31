@@ -103,7 +103,22 @@ Open [localhost:3000](http://localhost:3000). Stop each process with Ctrl+C.
 
 ## Pull request checks
 
-[Dev checks](.github/workflows/dev-checks.yml) runs five jobs on pull requests into `dev`. GitHub checks the proposed merge with the base branch. Installing packages needs network access. The unit tests run offline after installation. The local stack check starts real containers. No job needs provider credentials.
+[Dev checks](.github/workflows/dev-checks.yml) runs six jobs on pull requests into `dev`. GitHub checks the proposed merge with the base branch. Installing packages needs network access. The unit tests run offline after installation. The local stack check starts real containers. No job needs provider credentials.
+
+### Python quality
+
+Run the same checks as CI from the repository root in a Python 3.12 virtual environment.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m ruff check .
+python -m ruff format --check .
+```
+
+In PowerShell, create the environment with `py -3.12 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Both Ruff commands leave files unchanged. See [contribution guidance](CONTRIBUTING.md#check-python-code) for fixing a failure.
 
 ### Tracked files
 

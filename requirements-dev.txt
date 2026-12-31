@@ -1,0 +1,2 @@
+# Repository checks only. Runtime images install their own requirements.
+ruff==0.17.8

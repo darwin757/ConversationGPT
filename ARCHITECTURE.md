@@ -19,6 +19,8 @@ The [guide checker](scripts/check_documentation.py) compares the PR head with it
 
 The React job runs the ESLint and Prettier versions pinned in the [frontend manifest](chatgpt-frontend/package.json) and lockfile. Both checks inspect JavaScript, JSX, TypeScript and TSX under `src`, `public` and `scripts`, including files the bundler never imports. Prettier also checks CSS. Keeping them independent of the production build catches problems in tests and maintenance scripts. ESLint 8 matches the Create React App configuration. The explicit Babel plugin supplies a dependency the legacy preset loads at runtime during tooling checks.
 
+The Python quality job installs development tools from [requirements-dev.txt](requirements-dev.txt). The API image installs only its own runtime requirements. [Ruff configuration](pyproject.toml) treats `api`, `chatgpt_conversation` and `scripts` as source roots so it groups local imports consistently when run from the repository root. CI checks import order, unused names, exception chaining and formatting across application code and tests without rewriting the checkout.
+
 ## Frontend coverage
 
 Jest measures the executable browser modules under `src`, including the entry point and files the tests never import. The [coverage check](chatgpt-frontend/scripts/check-coverage.cjs) independently lists the expected files. Tests, mocks, declarations and the test setup are excluded. A JavaScript module under `public` bypasses Jest, so the check flags it as missing. Keep executable browser logic in `src`.
