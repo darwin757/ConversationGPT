@@ -20,6 +20,10 @@ Choose a branch name that describes your change. Keep unrelated refactors separa
 5. When changing readiness, test the service with a stalled probe, then check adapter cleanup and recovery with a simulated driver. Verify the actual outage and restart through Compose. Exercise password initialization and reruns only in disposable directories. Never rotate a credential to make a test pass.
 6. For the local demo, enter two identical prompts, leave one field blank and add a different prompt. Verify three ordered replies. A timeout or invalid reply must preserve earlier replies and stop later requests. Use a mock for the failure.
 
+## Check Python code
+
+Run the [Python quality checks](README.md#python-quality) from the root, including changes to scripts and tests. Fix each diagnostic and rerun both commands. For an import order error, use `python -m ruff check --select I --fix api/main.py` with the affected path. To format that file, run `python -m ruff format api/main.py`. Review the diff before staging. Keep fixes scoped to the files you intended to change.
+
 ## Check browser code
 
 After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:check` before committing. The first fails on warnings and unused disable directives. The second checks formatting, including CSS. Both leave sources untouched. To format one file intentionally, use `npm exec -- prettier --write src/App.js` and inspect the diff. Keep suppressions out of fixes for ordinary warnings.
@@ -46,7 +50,7 @@ To verify changes to the checker, run `node scripts/check-coverage.test.cjs`. In
 
 ## Quality targets
 
-[Dev checks](.github/workflows/dev-checks.yml) currently runs tracked-file and documentation checks, Flask, React lint, formatting, tests, coverage and build, FastAPI and a real Compose smoke test. The stack job exercises the form in Chromium and Firefox before checking PostgreSQL interruption and recovery. Jest runs the faster interface tests in a simulated DOM.
+[Dev checks](.github/workflows/dev-checks.yml) checks tracked files, documentation, Python quality, Flask and FastAPI tests, and React lint, formatting, tests, coverage and build. The stack job exercises the form in Chromium and Firefox before checking PostgreSQL interruption and recovery. Jest runs the faster interface tests in a simulated DOM.
 
 The following standards guide changes as additional CI checks are introduced. Measure frontend and backend independently. Aim for **more than 90%** of changed and total executable lines, **at least 85%** of branch outcomes and no decreases from the established baseline. Include startup code and scripts. Use full-precision counts. Do not inflate results with untested exclusions.
 
