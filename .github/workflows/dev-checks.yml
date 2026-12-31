@@ -46,6 +46,8 @@ jobs:
         run: python -m ruff check .
       - name: Check Python formatting
         run: python -m ruff format --check .
+      - name: Check strict Python types
+        run: python -m mypy
 
   backend:
     name: Flask tests

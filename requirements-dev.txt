@@ -1,2 +1,13 @@
 # Repository checks only. Runtime images install their own requirements.
 ruff==0.17.8
+mypy==2.5.0
+
+# Analyze both applications with their actual runtime and test types.
+-r api/requirements-test.txt
+-r chatgpt_conversation/requirements.txt
+
+# mypy dependencies for Python 3.12. The API already pins typing-extensions.
+ast-serialize==0.13.1
+librt==0.17.0
+mypy-extensions==1.2.0
+pathspec==1.1.1

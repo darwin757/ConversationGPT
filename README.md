@@ -116,9 +116,10 @@ python -m pip install -r requirements-dev.txt
 python -m pip check
 python -m ruff check .
 python -m ruff format --check .
+python -m mypy
 ```
 
-In PowerShell, create the environment with `py -3.12 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Both Ruff commands leave files unchanged. See [contribution guidance](CONTRIBUTING.md#check-python-code) for fixing a failure.
+In PowerShell, create the environment with `py -3.12 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. The development install includes the dependencies of both Python applications. Ruff checks source without editing it. Strict mypy checks the API, Flask app, scripts and their tests. Diagnostics include the path, line, column and error code. See [contribution guidance](CONTRIBUTING.md#check-python-code) for fixing a failure.
 
 ### Tracked files
 

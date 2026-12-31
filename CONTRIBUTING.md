@@ -24,6 +24,8 @@ Choose a branch name that describes your change. Keep unrelated refactors separa
 
 Run the [Python quality checks](README.md#python-quality) from the root, including changes to scripts and tests. Fix each diagnostic and rerun both commands. For an import order error, use `python -m ruff check --select I --fix api/main.py` with the affected path. To format that file, run `python -m ruff format api/main.py`. Review the diff before staging. Keep fixes scoped to the files you intended to change.
 
+Run `python -m mypy` from the root with the pinned development dependencies installed. Resolve mismatches at the boundary that owns the type. For example, a chat service returning an integer where the caller expects text should fail with `[return-value]`. Include return types on tests and fixtures. Avoid global ignores for missing imports. If a new dependency lacks annotations, pin compatible stubs in the development requirements.
+
 ## Check browser code
 
 After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:check` before committing. The first fails on warnings and unused disable directives. The second checks formatting, including CSS. Both leave sources untouched. To format one file intentionally, use `npm exec -- prettier --write src/App.js` and inspect the diff. Keep suppressions out of fixes for ordinary warnings.
