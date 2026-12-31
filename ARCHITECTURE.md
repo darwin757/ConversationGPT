@@ -21,6 +21,8 @@ The React job runs the ESLint and Prettier versions pinned in the [frontend mani
 
 The Python quality job installs development tools from [requirements-dev.txt](requirements-dev.txt). The API image installs only its own runtime requirements. [Ruff configuration](pyproject.toml) treats `api`, `chatgpt_conversation` and `scripts` as source roots so it groups local imports consistently when run from the repository root. CI checks import order, unused names, exception chaining and formatting across application code and tests without rewriting the checkout.
 
+Strict mypy runs in the same quality job. The root configuration checks all three Python directories together, including service interfaces, adapters and tests. Discovery skips local virtual environments. The [development requirements](requirements-dev.txt) reuse the API test and Flask dependency lists so the checker sees the same library types as the applications. Each runtime keeps its own installation boundary.
+
 ## Frontend coverage
 
 Jest measures the executable browser modules under `src`, including the entry point and files the tests never import. The [coverage check](chatgpt-frontend/scripts/check-coverage.cjs) independently lists the expected files. Tests, mocks, declarations and the test setup are excluded. A JavaScript module under `public` bypasses Jest, so the check flags it as missing. Keep executable browser logic in `src`.
