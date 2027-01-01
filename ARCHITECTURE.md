@@ -25,6 +25,8 @@ Strict mypy runs in the same quality job. The root configuration checks all thre
 
 The [Python identifier check](scripts/check_identifiers.py) walks syntax trees for tracked Python sources and stubs. It also reads the rendered Compose model to inspect exec-form `python -c` and `python3 -c` health checks without executing the snippets. Extend that input list if a new inline entry point is added. The React job combines ESLint's identifier length rule with syntax selectors for bindings such as import aliases and TypeScript parameters. Both checks distinguish local names from external field reads so wire formats can stay stable.
 
+Ruff C901 and ESLint's complexity rule each start a function at one and add decisions according to their language. Nine independent `if` statements reach the limit of 10. The Python quality job and frontend lint command test that boundary and reject one more decision. ESLint counts short-circuit expressions separately, while Ruff scores named function definitions. Keep Python lambdas simple and review nested conditions directly. The scores are local to each function and tool.
+
 ## Frontend coverage
 
 Jest measures the executable browser modules under `src`, including the entry point and files the tests never import. The [coverage check](chatgpt-frontend/scripts/check-coverage.cjs) independently lists the expected files. Tests, mocks, declarations and the test setup are excluded. A JavaScript module under `public` bypasses Jest, so the check flags it as missing. Keep executable browser logic in `src`.
