@@ -8,6 +8,7 @@ Give the revision, commands, results and remaining gaps. Include a failure case 
 
 - [ ] I checked request and response examples against the running code or contract tests.
 - [ ] I checked names for meaning, including callbacks, aliases and tests, and expanded vague terms or opaque abbreviations.
+- [ ] I reported the highest Python and frontend complexity scores and reviewed nested logic and method names.
 - [ ] I updated README.md with usage or verification guidance.
 - [ ] I updated CONTRIBUTING.md with development or review guidance.
 - [ ] I updated ARCHITECTURE.md with affected responsibilities, trade-offs or invariants.

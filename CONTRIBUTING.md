@@ -32,6 +32,27 @@ Use domain terms for values and verbs for actions, including test helpers and ca
 
 Stage new Python files before running the [identifier checks](README.md#python-quality). Run `npm run lint` in `chatgpt-frontend` to check frontend bindings and exercise the naming fixtures. CI catches single-letter names. Review each name for meaning even when the checks pass.
 
+## Review function complexity
+
+Report the highest Python and frontend scores and the functions they belong to in every PR. Inspect nesting, long conditions and method names even below 10. If a function exceeds 10, identify distinct responsibilities, extract a named operation or replace repetitive cases with a lookup. Test each previous result and the fallback. Keep the check enabled.
+
+For a score inventory, run these reporting commands from the root with the development tools installed. The temporary threshold of zero lists every scored function. Run the normal [checks](README.md#pull-request-checks) to enforce the actual limit.
+
+```sh
+python -m ruff check --select C901 --config 'lint.mccabe.max-complexity=0' --output-format concise --exit-zero .
+cd chatgpt-frontend
+npm exec -- eslint --rule 'complexity: ["warn", 0]' "{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx}"
+```
+
+To lint the inline Python from the repository root, use Bash with Compose and `jq`. A change to the API health command must keep this extraction in sync with CI.
+
+```sh
+set -o pipefail
+docker compose config --format json |
+  jq -er '.services.api.healthcheck.test | select(.[0:3] == ["CMD", "python", "-c"]) | .[3]' |
+  python -m ruff check --stdin-filename api/healthcheck.py -
+```
+
 ## Check browser code
 
 After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:check` before committing. The first fails on warnings and unused disable directives. The second checks formatting, including CSS. Both leave sources untouched. To format one file intentionally, use `npm exec -- prettier --write src/App.js` and inspect the diff. Keep suppressions out of fixes for ordinary warnings.

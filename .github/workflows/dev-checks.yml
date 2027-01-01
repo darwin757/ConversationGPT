@@ -44,6 +44,13 @@ jobs:
       - run: python -m pip check
       - name: Lint Python sources and tests
         run: python -m ruff check .
+      - name: Check the complexity limit and inline API health check
+        shell: bash
+        run: |
+          python -m unittest discover -s scripts/quality -v
+          docker compose config --format json |
+            jq -er '.services.api.healthcheck.test | select(.[0:3] == ["CMD", "python", "-c"]) | .[3]' |
+            python -m ruff check --stdin-filename api/healthcheck.py -
       - name: Check identifiers in Python files and inline health checks
         run: |
           python scripts/check_identifiers.py
