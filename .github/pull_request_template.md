@@ -7,6 +7,7 @@ Explain the user-visible behavior, the design choice and its trade-offs. Link a 
 Give the revision, commands, results and remaining gaps. Include a failure case and its expected outcome.
 
 - [ ] I checked request and response examples against the running code or contract tests.
+- [ ] I checked names for meaning, including callbacks, aliases and tests, and expanded vague terms or opaque abbreviations.
 - [ ] I updated README.md with usage or verification guidance.
 - [ ] I updated CONTRIBUTING.md with development or review guidance.
 - [ ] I updated ARCHITECTURE.md with affected responsibilities, trade-offs or invariants.
