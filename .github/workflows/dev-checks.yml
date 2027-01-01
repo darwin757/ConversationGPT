@@ -44,6 +44,10 @@ jobs:
       - run: python -m pip check
       - name: Lint Python sources and tests
         run: python -m ruff check .
+      - name: Check identifiers in Python files and inline health checks
+        run: |
+          python scripts/check_identifiers.py
+          docker compose config --format json | python scripts/check_identifiers.py --compose
       - name: Check Python formatting
         run: python -m ruff format --check .
       - name: Check strict Python types

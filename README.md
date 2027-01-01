@@ -115,11 +115,15 @@ python3.12 -m venv .venv
 python -m pip install -r requirements-dev.txt
 python -m pip check
 python -m ruff check .
+python scripts/check_identifiers.py
+docker compose config --format json | python scripts/check_identifiers.py --compose
 python -m ruff format --check .
 python -m mypy
 ```
 
 In PowerShell, create the environment with `py -3.12 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. The development install includes the dependencies of both Python applications. Ruff checks source without editing it. Strict mypy checks the API, Flask app, scripts and their tests. Diagnostics include the path, line, column and error code. See [contribution guidance](CONTRIBUTING.md#check-python-code) for fixing a failure.
+
+The two identifier commands check tracked Python files and inline Python health checks respectively. The second needs Docker Compose and works with the stack stopped. The React job runs the corresponding JavaScript and TypeScript rules with `npm run lint`. See [how to name local values](CONTRIBUTING.md#choose-descriptive-names).
 
 ### Tracked files
 

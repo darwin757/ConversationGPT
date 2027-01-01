@@ -26,6 +26,12 @@ Run the [Python quality checks](README.md#python-quality) from the root, includi
 
 Run `python -m mypy` from the root with the pinned development dependencies installed. Resolve mismatches at the boundary that owns the type. For example, a chat service returning an integer where the caller expects text should fail with `[return-value]`. Include return types on tests and fixtures. Avoid global ignores for missing imports. If a new dependency lacks annotations, pin compatible stubs in the development requirements.
 
+## Choose descriptive names
+
+Use domain terms for values and verbs for actions, including test helpers and callbacks. For example, write `prompts.map(prompt => prompt.text)` and `from room import send as send_prompt`. Keep external field names intact by binding them to meaningful locals, as in `const { x: horizontal } = point`. Use familiar technical terms such as HTTP and URL. Ask for a rename when an abbreviation or vague label like `tmp` or `data` hides a value's role.
+
+Stage new Python files before running the [identifier checks](README.md#python-quality). Run `npm run lint` in `chatgpt-frontend` to check frontend bindings and exercise the naming fixtures. CI catches single-letter names. Review each name for meaning even when the checks pass.
+
 ## Check browser code
 
 After `npm ci` in `chatgpt-frontend`, run `npm run lint` and `npm run format:check` before committing. The first fails on warnings and unused disable directives. The second checks formatting, including CSS. Both leave sources untouched. To format one file intentionally, use `npm exec -- prettier --write src/App.js` and inspect the diff. Keep suppressions out of fixes for ordinary warnings.

@@ -21,7 +21,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "lint": "eslint --max-warnings=0 --report-unused-disable-directives \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx}\"",
+    "lint": "eslint --max-warnings=0 --report-unused-disable-directives \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx}\" && node scripts/check-names.test.cjs",
     "format:check": "prettier --check \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx,css}\"",
     "test:coverage": "node scripts/check-coverage.test.cjs && react-scripts test --watchAll=false --runInBand --coverage && node scripts/check-coverage.cjs"
   },
@@ -29,7 +29,38 @@
     "extends": [
       "react-app",
       "react-app/jest"
-    ]
+    ],
+    "rules": {
+      "id-length": ["error", { "min": 2, "properties": "never" }],
+      "no-restricted-syntax": [
+        "error",
+        "WithStatement",
+        {
+          "selector": ":matches(ImportSpecifier, ImportNamespaceSpecifier) > Identifier.local[name=/^.$/u]",
+          "message": "Use a descriptive local import name."
+        },
+        {
+          "selector": "ObjectPattern > Property[key.name=/^.$/u] > Identifier.value[name=/^.$/u]",
+          "message": "Alias the short field to a descriptive local name."
+        },
+        {
+          "selector": ":matches(ClassExpression, [type=/^TS/]) > Identifier.id[name=/^.$/u]",
+          "message": "Use a descriptive declaration name."
+        },
+        {
+          "selector": ":matches(Property[value.type=/^(ArrowFunctionExpression|FunctionExpression)$/], TSMethodSignature, TSAbstractMethodDefinition, TSAbstractPropertyDefinition, TSPropertySignature[typeAnnotation.typeAnnotation.type=TSFunctionType])[computed=false] > Identifier.key[name=/^.$/u]",
+          "message": "Use a descriptive method name."
+        },
+        {
+          "selector": ":matches(Property[value.type=/^(ArrowFunctionExpression|FunctionExpression)$/], MethodDefinition, TSMethodSignature, TSAbstractMethodDefinition) > Literal.key[value=/^.$/u]",
+          "message": "Use a descriptive method name even when quoted."
+        },
+        {
+          "selector": "TSTypeParameter > Identifier.name[name=/^.$/u], [type=/^TS/] > :matches(Identifier.parameter, Identifier.parameters, Identifier.params)[name=/^.$/u]",
+          "message": "Use a descriptive parameter name."
+        }
+      ]
+    }
   },
   "browserslist": {
     "production": [
