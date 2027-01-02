@@ -8,10 +8,16 @@ import psycopg
 
 
 async def probe_database() -> bool:
-    """Verify a real query without propagating database or secret details."""
+    """Read the mounted credential and check SELECT 1 on a fresh connection.
+
+    The two-second connection timeout is part of the service's overall budget.
+    Close the connection on exit. Return False for invalid configuration,
+    unreadable credentials or driver failures without exposing their details.
+    """
     try:
         password_file = Path(os.environ["POSTGRES_PASSWORD_FILE"])
-        # Keep the readiness deadline responsive even if the mount is slow.
+        # A slow mount must not block the event loop. The worker can still
+        # finish reading after the service stops waiting for this probe.
         contents = await asyncio.to_thread(password_file.read_text, encoding="utf-8")
         password = contents.rstrip("\r\n")
         if not password.strip() or "\x00" in password:

@@ -27,6 +27,12 @@ The [Python identifier check](scripts/check_identifiers.py) walks syntax trees f
 
 Ruff C901 and ESLint's complexity rule each start a function at one and add decisions according to their language. Nine independent `if` statements reach the limit of 10. The Python quality job and frontend lint command test that boundary and reject one more decision. ESLint counts short-circuit expressions separately, while Ruff scores named function definitions. Keep Python lambdas simple and review nested conditions directly. The scores are local to each function and tool.
 
+## Contract documentation
+
+FastAPI uses model docstrings as public OpenAPI descriptions. Keep implementation details out of those strings. The [API tests](api/test_main.py) check the descriptions in the generated schema and exercise actual payloads. Service tests distinguish a timeout from caller cancellation. Frontend tests verify the original text of submitted prompts and rendered replies.
+
+Ruff D1 requires docstrings on public Python declarations outside test modules. D419 rejects empty docstrings. ESLint 8 checks JSDoc on declarations, methods and assigned functions in application source, excluding tests, mocks and setup. The rules check presence. Reviewers compare the stated behavior with tests. Preserve the missing-method fixtures when migrating the legacy ESLint rule.
+
 ## Frontend coverage
 
 Jest measures the executable browser modules under `src`, including the entry point and files the tests never import. The [coverage check](chatgpt-frontend/scripts/check-coverage.cjs) independently lists the expected files. Tests, mocks, declarations and the test setup are excluded. A JavaScript module under `public` bypasses Jest, so the check flags it as missing. Keep executable browser logic in `src`.

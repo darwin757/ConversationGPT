@@ -128,6 +128,8 @@ The two identifier commands check tracked Python files and inline Python health 
 
 Ruff and ESLint enforce a maximum cyclomatic complexity of **10 per function**, including tests. The Python quality tests and `npm run lint` exercise both sides of the limit. The CI job also lints the inline API health check. See [how to inspect scores and reproduce that check](CONTRIBUTING.md#review-function-complexity).
 
+Ruff and ESLint also check documentation. Run the Python quality tests above and `npm run lint` in `chatgpt-frontend` to exercise missing and documented methods. The in-process FastAPI tests verify that the generated OpenAPI schema includes descriptions for all four public models. See [how to document a contract](CONTRIBUTING.md#document-public-contracts).
+
 ### Tracked files
 
 From the repository root, run these checks after staging your changes.

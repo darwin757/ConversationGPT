@@ -50,6 +50,7 @@ for (const [filePath, source] of [
 test('allows external fields, imported names and JSX tags with descriptive locals', async () => {
   const [result] = await linter.lintText(
     `import { x as offset } from 'coordinates';
+     /** Display a point with its horizontal offset. */
      export function Point({ x: horizontal, location }) {
        const point = { x: horizontal + offset, y: location.y };
        return <p>{point.x}, {point.y}</p>;

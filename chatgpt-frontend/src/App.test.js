@@ -70,7 +70,7 @@ test('explains the local demo without interrupting an edit', async () => {
 test('sends repeated slots once each and renders replies in order', async () => {
   axios.post
     .mockResolvedValueOnce(reply('First reply'))
-    .mockResolvedValueOnce(reply('Second reply'))
+    .mockResolvedValueOnce(reply('  Second reply  '))
     .mockResolvedValueOnce(reply('Third reply'));
   render(<App />);
   enterPrompts('A', 'A', 'B');
@@ -85,7 +85,7 @@ test('sends repeated slots once each and renders replies in order', async () => 
     ]),
   );
   expect(screen.getAllByText(/reply$/).map((node) => node.textContent)).toEqual(
-    ['First reply', 'Second reply', 'Third reply'],
+    ['First reply', '  Second reply  ', 'Third reply'],
   );
   expect(startButton()).toBeEnabled();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -128,12 +128,12 @@ test('waits for each reply, skips blank slots and ignores a second start', async
     )
     .mockResolvedValueOnce(reply('Last reply'));
   render(<App />);
-  enterPrompts('', 'First', '   ', '', 'Last');
+  enterPrompts('', '  First  ', '   ', '', 'Last');
   const start = startButton();
   fireEvent.click(start);
   fireEvent.click(start);
 
-  expect(sentPrompts()).toEqual(['First']);
+  expect(sentPrompts()).toEqual(['  First  ']);
   expect(start).toBeDisabled();
   screen
     .getAllByRole('textbox')
@@ -141,7 +141,7 @@ test('waits for each reply, skips blank slots and ignores a second start', async
   finishFirst(reply('First reply'));
 
   await screen.findByText('Last reply');
-  expect(sentPrompts()).toEqual(['First', 'Last']);
+  expect(sentPrompts()).toEqual(['  First  ', 'Last']);
   expect(startButton()).toBeEnabled();
 });
 

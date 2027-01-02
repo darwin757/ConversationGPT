@@ -21,7 +21,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "lint": "eslint --max-warnings=0 --report-unused-disable-directives \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx}\" && node scripts/check-names.test.cjs && node scripts/check-complexity.test.cjs",
+    "lint": "eslint --max-warnings=0 --report-unused-disable-directives \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx}\" && node scripts/check-names.test.cjs && node scripts/check-complexity.test.cjs && node scripts/check-docs.test.cjs",
     "format:check": "prettier --check \"{src,public,scripts}/**/*.{js,jsx,mjs,cjs,ts,tsx,css}\"",
     "test:coverage": "node scripts/check-coverage.test.cjs && react-scripts test --watchAll=false --runInBand --coverage && node scripts/check-coverage.cjs"
   },
@@ -29,6 +29,23 @@
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "overrides": [
+      {
+        "files": ["src/**/*.{js,jsx,mjs,cjs,ts,tsx}"],
+        "excludedFiles": ["src/**/*.{test,spec}.*", "src/**/__{tests,mocks}__/**", "src/setupTests.*"],
+        "rules": {
+          "require-jsdoc": ["error", {
+            "require": {
+              "FunctionDeclaration": true,
+              "MethodDefinition": true,
+              "ClassDeclaration": true,
+              "FunctionExpression": true,
+              "ArrowFunctionExpression": true
+            }
+          }]
+        }
+      }
     ],
     "rules": {
       "complexity": ["error", 10],

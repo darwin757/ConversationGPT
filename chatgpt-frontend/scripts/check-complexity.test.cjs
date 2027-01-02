@@ -10,7 +10,8 @@ async function lintDecisions(count, filePath) {
     (unusedValue, status) => `if (status === ${status}) return ${status};`,
   ).join('\n');
   const [result] = await linter.lintText(
-    `export function classify(status) { ${branches} return null; }`,
+    `/** Return the matching status or null. */
+    export function classify(status) { ${branches} return null; }`,
     { filePath },
   );
   return result.messages;

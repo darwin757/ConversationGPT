@@ -1,6 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 
+/**
+ * Pass all five strings, including blanks, to onStart without changing them.
+ * Lock editing and submission while isRunning and announce any errorMessage.
+ */
 function CharacterInput({ onStart, isRunning, errorMessage }) {
   const [prompts, setPrompts] = useState(['', '', '', '', '']);
 
@@ -13,6 +17,7 @@ function CharacterInput({ onStart, isRunning, errorMessage }) {
     }
   }, [errorMessage]);
 
+  /** Copy the slots so editing one field never mutates an earlier submission. */
   function updatePrompt(slotIndex, promptText) {
     const updatedPrompts = [...prompts];
     updatedPrompts[slotIndex] = promptText;
