@@ -19,6 +19,14 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await service.is_ready())
         self.assertEqual(probe.await_count, 2)
 
+    async def test_caller_cancellation_and_unexpected_errors_propagate(self) -> None:
+        for failure in (asyncio.CancelledError(), RuntimeError("probe bug")):
+            with self.subTest(failure=type(failure).__name__):
+                service = ReadinessService(AsyncMock(side_effect=failure))
+                with self.assertRaises(type(failure)) as raised:
+                    await service.is_ready()
+                self.assertIs(raised.exception, failure)
+
     async def test_stalled_query_is_cancelled_at_three_seconds(self) -> None:
         released = asyncio.Event()
 

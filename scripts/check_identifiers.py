@@ -51,6 +51,7 @@ def health_checks() -> Iterator[tuple[str, str]]:
 
 
 def main() -> int:
+    """Print locations of short bindings and return 1 if any are found."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--compose", action="store_true", help="read Compose JSON from stdin"

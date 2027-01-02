@@ -4,11 +4,16 @@ import ConversationDisplay from './ConversationDisplay';
 import DemoInformation from './DemoInformation';
 import { sendPrompt } from './sendPrompt';
 
+/**
+ * Run the local demo one turn at a time. Keep completed replies on failure
+ * and replace them only when a new run has at least one nonblank prompt.
+ */
 function App() {
   const [replies, setReplies] = useState([]);
   const [isRunning, setIsRunning] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  /** Preserve slot order, duplicates and the original text of each nonblank prompt. */
   async function startConversation(promptSlots) {
     if (isRunning) return;
 
@@ -22,12 +27,12 @@ function App() {
     setErrorMessage('');
     setReplies([]);
     try {
-      // A repeated prompt represents a separate turn. Stop at the first failed turn.
       for (const prompt of prompts) {
         const reply = await sendPrompt(prompt);
         setReplies((previousReplies) => [...previousReplies, reply]);
       }
     } catch {
+      // Transport errors can include request bodies. Show only recovery guidance.
       setErrorMessage(
         'Conversation stopped because a reply was unavailable. Start again to retry from the beginning.',
       );

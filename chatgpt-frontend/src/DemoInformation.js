@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 
+/** Show the local demo limits without interrupting a run or changing inputs. */
 function DemoInformation() {
   const [isOpen, setIsOpen] = useState(false);
 
+  /** Use the same dismissal path for the header, footer and backdrop. */
   function closeDialog() {
     setIsOpen(false);
   }

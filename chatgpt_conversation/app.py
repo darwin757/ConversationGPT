@@ -9,7 +9,7 @@ app = Flask(__name__)
 
 @app.post("/chat")
 def chat() -> Response | tuple[Response, int]:
-    """Return one local reply or a validation error that never echoes submitted data."""
+    """Return one local reply (200) or fixed guidance (422) without rejected input."""
     payload = request.get_json(silent=True)
     prompt = payload.get("prompt") if isinstance(payload, dict) else None
     try:

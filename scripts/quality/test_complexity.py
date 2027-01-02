@@ -23,7 +23,12 @@ def lint_decisions(count: int) -> subprocess.CompletedProcess[str]:
             "api/sample.py",
             "-",
         ],
-        input=f"def classify(status):\n{branches}    return None\n",
+        input=(
+            '"""Status classification fixture."""\n\n'
+            "def classify(status):\n"
+            '    """Return the matching status or None for an unknown value."""\n'
+            f"{branches}    return None\n"
+        ),
         text=True,
         capture_output=True,
     )

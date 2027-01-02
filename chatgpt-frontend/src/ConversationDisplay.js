@@ -1,5 +1,6 @@
 import React from 'react';
 
+/** Announce replies as text in turn order, including repeated replies. */
 function ConversationDisplay({ replies }) {
   return (
     <section className="mt-4">

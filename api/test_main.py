@@ -74,6 +74,13 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.json(), {"response": "Local demo:  Hello! "})
         self.connect.assert_not_called()
 
+    async def test_public_models_publish_their_contracts(self) -> None:
+        specification = (await self.client.get("/openapi.json")).json()
+        models = specification["components"]["schemas"]
+        for name in ("Health", "ChatRequest", "ChatReply", "ChatError"):
+            with self.subTest(model=name):
+                self.assertTrue(models[name]["description"].strip())
+
     async def test_chat_schema_requires_a_detail_string(self) -> None:
         specification = (await self.client.get("/openapi.json")).json()
         responses = specification["paths"]["/chat"]["post"]["responses"]
