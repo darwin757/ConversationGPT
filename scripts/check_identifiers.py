@@ -3,11 +3,10 @@
 import argparse
 import ast
 import json
-import os
-import subprocess
 import sys
 from collections.abc import Iterator
-from pathlib import Path
+
+from python_sources import tracked_sources
 
 
 def bound_name(node: ast.AST) -> str | None:
@@ -40,15 +39,6 @@ def findings(path: str, source: bytes | str) -> Iterator[str]:
         if name and len(name.strip("_")) == 1 and name != "*":
             line = getattr(node, "lineno", 1)
             yield f"{path}:{line}: use a descriptive name for {name!r}"
-
-
-def tracked_sources() -> Iterator[tuple[str, bytes]]:
-    """Scope the check to Git paths so local environments stay out of the scan."""
-    paths = subprocess.check_output(["git", "ls-files", "-z", "--", "*.py", "*.pyi"])
-    for raw_path in paths.split(b"\0")[:-1]:
-        path = Path(os.fsdecode(raw_path))
-        if not path.is_symlink():
-            yield str(path), path.read_bytes()
 
 
 def health_checks() -> Iterator[tuple[str, str]]:

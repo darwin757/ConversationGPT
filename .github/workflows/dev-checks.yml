@@ -22,6 +22,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: python3 scripts/check_tracked.py
+      - run: python3 scripts/check_architecture.py
       - name: Check changes to the three root guides
         env:
           BASE_REVISION: ${{ github.event.pull_request.base.sha }}

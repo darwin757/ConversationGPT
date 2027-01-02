@@ -26,6 +26,12 @@ Run the [Python quality checks](README.md#python-quality) from the root, includi
 
 Run `python -m mypy` from the root with the pinned development dependencies installed. Resolve mismatches at the boundary that owns the type. For example, a chat service returning an integer where the caller expects text should fail with `[return-value]`. Include return types on tests and fixtures. Avoid global ignores for missing imports. If a new dependency lacks annotations, pin compatible stubs in the development requirements.
 
+## Keep dependencies in their layer
+
+Stage new application modules before running `python3 scripts/check_architecture.py`. Register each production module and its allowed imports in the [boundary check](scripts/check_architecture.py). Explain new dependencies in review. Keep driver calls in the adapter and wire the callable in `api/application/__init__.py`. A route should call `readiness.is_ready()` so it receives the service deadline.
+
+Add a valid path and a rejected shortcut to [the architecture tests](scripts/test_check_architecture.py) when extending a boundary. Run `python3 -m unittest discover -s scripts -v`. Test modules named `test_*.py` can import concrete dependencies to simulate failures.
+
 ## Choose descriptive names
 
 Use domain terms for values and verbs for actions, including test helpers and callbacks. For example, write `prompts.map(prompt => prompt.text)` and `from room import send as send_prompt`. Keep external field names intact by binding them to meaningful locals, as in `const { x: horizontal } = point`. Use familiar technical terms such as HTTP and URL. Ask for a rename when an abbreviation or vague label like `tmp` or `data` hides a value's role.
