@@ -134,10 +134,13 @@ From the repository root, run these checks after staging your changes.
 
 ```sh
 python3 scripts/check_tracked.py
+python3 scripts/check_architecture.py
 python3 -m unittest discover -s scripts -v
 ```
 
-This checks the Git index against project ignore rules (including virtual environments and generated output) and looks for common provider tokens and private key headers in tracked text. It prints only filenames. It does not scan history or recognize every secret. If a real secret was exposed, revoke it immediately. Remove an accidentally tracked local file with `git rm --cached -- <path>` and verify the staged diff.
+The architecture check reads tracked Python sources from the working tree. It reports the module and line for a forbidden import or direct database call. It needs no running services. See [where dependencies belong](ARCHITECTURE.md#service-boundary).
+
+The tracked-file check compares the Git index against project ignore rules (including virtual environments and generated output) and looks for common provider tokens and private key headers in tracked text. It prints only filenames. It does not scan history or recognize every secret. If a real secret was exposed, revoke it immediately. Remove an accidentally tracked local file with `git rm --cached -- <path>` and verify the staged diff.
 
 A clean scan exits with code 0. Code 1 indicates a finding. Code 2 means the index could not be checked reliably, for example because a staged object is missing. Inspect the checkout and Git installation before proceeding.
 
